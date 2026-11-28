@@ -1,6 +1,6 @@
 import curses
 
-from roguelike.game import GameState
+from roguelike.game import PLAYER_GLYPH, GameState
 
 
 def render(stdscr: curses.window, state: GameState) -> None:
@@ -11,5 +11,8 @@ def render(stdscr: curses.window, state: GameState) -> None:
             stdscr.addch(*pos, tile)
         elif pos in state.explored:
             stdscr.addch(*pos, tile, curses.A_DIM)
-    stdscr.addch(*state.player, "@")
+    for enemy in state.enemies:
+        if enemy.pos in state.visible:
+            stdscr.addch(*enemy.pos, enemy.glyph)
+    stdscr.addch(*state.player, PLAYER_GLYPH)
     stdscr.refresh()

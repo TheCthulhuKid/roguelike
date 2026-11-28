@@ -55,11 +55,13 @@ def test_enemy_does_not_walk_onto_the_player() -> None:
 
 
 def test_enemies_spawn_inside_rooms_other_than_the_first() -> None:
-    rng = random.Random(42)
-    grid, rooms = generate_dungeon(rng, 20, 78)
-    enemies = spawn_enemies(rng, grid, rooms, ENEMY_COUNT)
-    assert len({enemy.pos for enemy in enemies}) == ENEMY_COUNT
-    for enemy in enemies:
-        y, x = enemy.pos
-        assert grid[enemy.pos] == FLOOR
-        assert any(r.y < y < r.bottom and r.x < x < r.right for r in rooms[1:])
+    # Many seeds, because only some maps tempt the spawner onto the stairs (seed 30 does).
+    for seed in range(50):
+        rng = random.Random(seed)
+        grid, rooms = generate_dungeon(rng, 20, 78)
+        enemies = spawn_enemies(rng, grid, rooms, ENEMY_COUNT)
+        assert len({enemy.pos for enemy in enemies}) == ENEMY_COUNT, f"seed {seed}"
+        for enemy in enemies:
+            y, x = enemy.pos
+            assert grid[enemy.pos] == FLOOR, f"seed {seed}: enemy on {grid[enemy.pos]!r}"
+            assert any(r.y < y < r.bottom and r.x < x < r.right for r in rooms[1:])

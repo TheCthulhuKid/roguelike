@@ -1,3 +1,4 @@
+import itertools
 import random
 from collections import deque
 from dataclasses import dataclass
@@ -39,11 +40,16 @@ class Rect:
         x = self.x + self.width // 2
         return y, x
 
+    def interior(self) -> list[Pos]:
+        """The cells inside the walls, row by row."""
+        return list(
+            itertools.product(range(self.y + 1, self.bottom), range(self.x + 1, self.right))
+        )
+
 
 def carve_room(grid: Grid, room: Rect) -> None:
-    for row in range(room.y + 1, room.bottom):
-        for col in range(room.x + 1, room.right):
-            grid[(row, col)] = FLOOR
+    for tile in room.interior():
+        grid[tile] = FLOOR
 
 
 def carve_corridor(grid: Grid, start: Pos, end: Pos, rng: random.Random) -> None:
@@ -62,7 +68,7 @@ def carve_line(grid: Grid, start: Pos, end: Pos) -> None:
             grid[(row, col)] = FLOOR
 
 
-def generate_dungeon(rng: random.Random, height: int, width: int) -> tuple[Grid, Pos]:
+def generate_dungeon(rng: random.Random, height: int, width: int) -> tuple[Grid, list[Rect]]:
     grid = {(y, x): WALL for y in range(height) for x in range(width)}
     rooms = []
 
@@ -81,9 +87,8 @@ def generate_dungeon(rng: random.Random, height: int, width: int) -> tuple[Grid,
             carve_corridor(grid, rooms[-1].center(), room.center(), rng)
         rooms.append(room)
 
-    start = rooms[0].center()
     grid[rooms[-1].center()] = STAIRS
-    return grid, start
+    return grid, rooms
 
 
 def flood_fill(grid: Grid, start: Pos) -> set[Pos]:
