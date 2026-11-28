@@ -18,7 +18,8 @@ MOVES: dict[int, tuple[int, int]] = {
 
 def run(stdscr: curses.window) -> None:
     """The game loop. Capture the key and move the character. Calls `render` to display the game."""
-    state = GameState(grid=make_box_room(20, 20), player=(1, 1))
+    y, x = stdscr.getmaxyx()
+    state = GameState(grid=make_box_room(y - 1, x - 1), player=(1, 1))
     curses.curs_set(0)
     while True:
         render(stdscr, state)

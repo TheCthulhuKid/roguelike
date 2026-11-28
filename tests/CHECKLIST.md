@@ -27,3 +27,17 @@ edge and floor inside (`tests/test_game.py`). Everything below only shows on scr
 - [x] No old `@` is left behind as you walk.
 - [x] The walls stay straight on the `@`'s row as you walk.
 - [x] `q` still quits and leaves the terminal intact.
+
+## Step 3: Dungeon generation
+
+Covered by tests: rooms overlap only when they share more than a wall, the flood fill stops at
+walls, the same seed gives the same map, and the stairs are reachable for 50 seeds
+(`tests/test_mapgen.py`). Everything below only shows on screen. Use an 80 × 24 terminal.
+
+- [ ] `--seed 42` draws the whole map with no crash, and the `@` starts inside a room.
+- [ ] Quitting and running `--seed 42` again shows the same map.
+- [ ] Running without `--seed` twice shows two different maps.
+- [ ] There are several rooms, and none of them overlap.
+- [ ] Every room has a corridor into it, and the `@` can walk along the corridors.
+- [ ] One `>` is on the map, and the `@` can walk onto it.
+- [ ] `q` still quits and leaves the terminal intact.

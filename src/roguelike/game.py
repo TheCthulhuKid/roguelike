@@ -5,6 +5,7 @@ type Grid = dict[Pos, str]
 
 WALL = "#"
 FLOOR = "."
+STAIRS = ">"
 
 
 @dataclass
