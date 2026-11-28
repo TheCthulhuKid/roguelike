@@ -1,18 +1,18 @@
 import random
 
-from roguelike.entities import ENEMY_COUNT, Entity, spawn_enemies
+from roguelike.entities import ENEMY_COUNT, Entity, make_player, spawn_enemies
 from roguelike.game import FLOOR, WALL, GameState, Grid, Pos, enemies_act
 from roguelike.mapgen import generate_dungeon
 
 
 def enemy_at(pos: Pos) -> Entity:
-    return Entity(pos=pos, glyph="o", hp=3, power=1)
+    return Entity(pos=pos, glyph="o", name="the dream creature", hp=3, power=1)
 
 
 def make_state(player: Pos, enemies: list[Entity]) -> GameState:
     """A 7 × 7 open floor where the player can see every cell."""
     grid: Grid = {(y, x): FLOOR for y in range(7) for x in range(7)}
-    return GameState(grid=grid, player=player, enemies=enemies, visible=set(grid))
+    return GameState(grid=grid, player=make_player(player), enemies=enemies, visible=set(grid))
 
 
 def test_seen_enemy_steps_towards_the_player() -> None:

@@ -1,3 +1,4 @@
+from roguelike.entities import make_player
 from roguelike.fov import compute_fov, line, update_fov
 from roguelike.game import FLOOR, WALL, GameState
 
@@ -42,9 +43,9 @@ def test_view_is_a_circle() -> None:
 
 def test_explored_keeps_tiles_seen_earlier() -> None:
     grid = {(1, x): FLOOR for x in range(1, 21)}
-    state = GameState(grid=grid, player=(1, 1))
+    state = GameState(grid=grid, player=make_player((1, 1)))
     update_fov(state, RADIUS)
-    state.player = (1, 20)
+    state.player.pos = (1, 20)
     update_fov(state, RADIUS)
     assert (1, 1) not in state.visible
     assert (1, 1) in state.explored

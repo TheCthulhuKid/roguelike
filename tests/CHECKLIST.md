@@ -69,5 +69,22 @@ shows on screen. Use `--seed 42`.
 - [ ] Once seen, an enemy steps one cell closer each time the `@` moves.
 - [ ] Walking into an enemy leaves the `@` where it was, with no crash.
 - [ ] A key that is not a move (for example `x`) does nothing, and the enemies do not move.
-- [ ] Breaking line of sight, for example round a corner, makes a chasing enemy stop.
+- [ ] With a lead of three or more cells, rounding a corner makes a chasing enemy stop.
 - [ ] `q` still quits and leaves the terminal intact.
+
+## Step 6: Combat, winning and losing
+
+Covered by tests: an attack takes power off HP, bumping an enemy attacks it instead of moving, an
+enemy next to the player attacks, a dead enemy is removed, an attack is logged, and reaching the
+stairs wins (`tests/test_combat.py`). Everything below only shows on screen. Use an 80 × 24
+terminal.
+
+- [ ] A status line under the map shows the player's HP, and it goes down when a dream creature hits.
+- [ ] The last three messages show under the status line, newest last, and older ones scroll off.
+- [ ] Killing a dream creature removes it from the map and logs its death.
+- [ ] Stepping onto `>` shows a win screen that says how to restart (`r`) and quit (`q`).
+- [ ] Being killed shows a death screen with the same two keys.
+- [ ] On either screen, movement keys do nothing.
+- [ ] `r` starts a new game on a different map, with full HP and an empty message log.
+- [ ] `q` on either screen quits and leaves the terminal intact.
+- [ ] Done when: I have won once and died once.

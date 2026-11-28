@@ -1,0 +1,58 @@
+from roguelike.entities import Entity, make_player
+from roguelike.game import FLOOR, STAIRS, GameState, Pos, attack, enemies_act, is_won, move_player
+
+
+def creature(pos: Pos, hp: int = 3, power: int = 1) -> Entity:
+    return Entity(pos=pos, glyph="o", name="the dream creature", hp=hp, power=power)
+
+
+def make_state(enemies: list[Entity]) -> GameState:
+    """The player at (1, 1) in a corridor of floor, seeing all of it."""
+    grid = {(1, x): FLOOR for x in range(6)}
+    return GameState(grid=grid, player=make_player((1, 1)), enemies=enemies, visible=set(grid))
+
+
+def test_attack_takes_power_off_hp() -> None:
+    attacker, defender = creature((1, 2), power=2), creature((1, 3), hp=3)
+    attack(make_state([attacker, defender]), attacker, defender)
+    assert defender.hp == 1
+
+
+def test_bumping_an_enemy_attacks_instead_of_moving() -> None:
+    enemy = creature((1, 2))
+    state = make_state([enemy])
+    move_player(state, 0, 1)
+    assert state.player.pos == (1, 1)
+    assert enemy.hp == 3 - state.player.power
+
+
+def test_enemy_next_to_the_player_attacks() -> None:
+    enemy = creature((1, 2))
+    state = make_state([enemy])
+    hp_before = state.player.hp
+    enemies_act(state)
+    assert state.player.hp == hp_before - enemy.power
+
+
+def test_dead_enemy_is_removed() -> None:
+    enemy = creature((1, 2), hp=1)
+    state = make_state([enemy])
+    attack(state, state.player, enemy)
+    assert enemy not in state.enemies
+
+
+def test_attack_is_logged() -> None:
+    enemy = creature((1, 2))
+    state = make_state([enemy])
+    attack(state, state.player, enemy)
+    message = state.messages[-1]
+    assert message.lower().startswith("you")
+    assert "the dream creature" in message
+
+
+def test_reaching_the_stairs_wins() -> None:
+    state = make_state([])
+    state.grid[(1, 2)] = STAIRS
+    assert not is_won(state)
+    move_player(state, 0, 1)
+    assert is_won(state)
