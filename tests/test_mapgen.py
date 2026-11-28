@@ -21,15 +21,16 @@ def test_flood_fill_stops_at_walls() -> None:
 
 
 def test_same_seed_gives_the_same_map() -> None:
-    grid, start = generate_dungeon(random.Random(42), HEIGHT, WIDTH)
-    again, again_start = generate_dungeon(random.Random(42), HEIGHT, WIDTH)
+    grid, rooms = generate_dungeon(random.Random(42), HEIGHT, WIDTH)
+    again, again_rooms = generate_dungeon(random.Random(42), HEIGHT, WIDTH)
     assert grid == again
-    assert start == again_start
+    assert rooms == again_rooms
 
 
 def test_stairs_are_reachable_from_the_start() -> None:
     for seed in range(50):
-        grid, start = generate_dungeon(random.Random(seed), HEIGHT, WIDTH)
+        grid, rooms = generate_dungeon(random.Random(seed), HEIGHT, WIDTH)
+        start = rooms[0].center()
         stairs = [pos for pos, tile in grid.items() if tile == STAIRS]
         assert stairs, f"seed {seed}: no stairs"
         assert stairs[0] in flood_fill(grid, start), f"seed {seed}: stairs unreachable"

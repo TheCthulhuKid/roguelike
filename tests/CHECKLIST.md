@@ -56,3 +56,18 @@ of sight (`tests/test_fov.py`). Everything below only shows on screen. Use `--se
 - [x] Walking back into a dim room draws it at full brightness again.
 - [x] The `>` stays hidden until it comes into view.
 - [x] `q` still quits and leaves the terminal intact.
+
+## Step 5: Enemies and turns
+
+Covered by tests: a seen enemy steps towards the player, an unseen one waits, a wall in the way
+makes it step on the other axis, it never steps onto another enemy or the player, and enemies
+spawn on floor inside rooms other than the first (`tests/test_enemies.py`). Everything below only
+shows on screen. Use `--seed 42`.
+
+- [ ] No enemy starts in the first room.
+- [ ] An enemy `o` appears only once it is in view, and disappears again when it goes out of view.
+- [ ] Once seen, an enemy steps one cell closer each time the `@` moves.
+- [ ] Walking into an enemy leaves the `@` where it was, with no crash.
+- [ ] A key that is not a move (for example `x`) does nothing, and the enemies do not move.
+- [ ] Breaking line of sight, for example round a corner, makes a chasing enemy stop.
+- [ ] `q` still quits and leaves the terminal intact.
