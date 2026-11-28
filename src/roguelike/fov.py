@@ -54,5 +54,5 @@ def compute_fov(grid: Grid, origin: Pos, radius: int) -> set[Pos]:
 
 def update_fov(state: GameState, radius: int) -> None:
     """Set state.visible from the player's position and add it to state.explored."""
-    state.visible = compute_fov(state.grid, state.player, radius)
+    state.visible = compute_fov(state.grid, state.player.pos, radius)
     state.explored.update(state.visible)

@@ -1,12 +1,14 @@
+import random
+from collections import deque
 from dataclasses import dataclass, field
 
-lazy from roguelike.entities import Entity
+lazy from roguelike.entities import Entity, make_player, spawn_enemies
 lazy from roguelike.fov import FOV_RADIUS, update_fov
+lazy from roguelike.mapgen import generate_dungeon
 
 type Pos = tuple[int, int]
 type Grid = dict[Pos, str]
 
-PLAYER_GLYPH = "@"
 WALL = "#"
 FLOOR = "."
 STAIRS = ">"
@@ -15,15 +17,46 @@ DOWN = (1, 0)
 LEFT = (0, -1)
 RIGHT = (0, 1)
 DIRECTIONS = (UP, DOWN, LEFT, RIGHT)
+MESSAGE_LINES = 3
 
 
 @dataclass
 class GameState:
     grid: Grid
-    player: Pos
+    player: Entity
     enemies: list[Entity] = field(default_factory=list)
     visible: set[Pos] = field(default_factory=set)
     explored: set[Pos] = field(default_factory=set)
+    messages: deque[str] = field(default_factory=lambda: deque(maxlen=MESSAGE_LINES))
+
+
+def attack(state: GameState, attacker: Entity, defender: Entity) -> None:
+    """Take attacker.power off defender.hp and log it; a dead enemy leaves the game."""
+    defender.hp -= attacker.power
+    state.messages.append(
+        f"{attacker.name.capitalize()} hit {defender.name} for {attacker.power} HP."
+    )
+    if defender.hp > 0:
+        return
+    state.messages.append(f"{defender.name.capitalize()} died!")
+    if defender is not state.player:
+        state.enemies.remove(defender)
+
+
+def enemy_at(state: GameState, pos: Pos) -> Entity | None:
+    """The enemy standing on pos, if there is one."""
+
+
+def is_won(state: GameState) -> bool:
+    """True once the player stands on the stairs."""
+
+
+def is_dead(state: GameState) -> bool:
+    """True once the player's HP is 0 or less."""
+
+
+def new_game(rng: random.Random, height: int, width: int) -> GameState:
+    """A fresh dungeon, player and enemies; used at start-up and on restart."""
 
 
 def is_walkable(grid: Grid, pos: Pos) -> bool:
@@ -33,17 +66,17 @@ def is_walkable(grid: Grid, pos: Pos) -> bool:
 def is_blocked(state: GameState, pos: Pos) -> bool:
     """True for walls, enemies and the player."""
     return (
-        state.player == pos
+        state.player.pos == pos
         or any(enemy.pos == pos for enemy in state.enemies)
         or not is_walkable(state.grid, pos)
     )
 
 
 def move_player(state: GameState, dy: int, dx: int) -> None:
-    y, x = state.player
+    y, x = state.player.pos
     new_pos = (y + dy, x + dx)
     if not is_blocked(state, new_pos):
-        state.player = new_pos
+        state.player.pos = new_pos
 
 
 def step_towards(state: GameState, enemy: Entity, target: Pos) -> None:
@@ -72,7 +105,7 @@ def enemies_act(state: GameState) -> None:
     """Each enemy in state.visible steps towards the player; the rest wait."""
     for enemy in state.enemies:
         if enemy.pos in state.visible:
-            step_towards(state, enemy, state.player)
+            step_towards(state, enemy, state.player.pos)
 
 
 def take_turn(state: GameState, dy: int, dx: int) -> None:
