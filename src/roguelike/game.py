@@ -13,7 +13,12 @@ class GameState:
     player: Pos
 
 
-def is_walkable(grid: Grid, pos: Pos) -> bool: ...
+def is_walkable(grid: Grid, pos: Pos) -> bool:
+    return grid.get(pos, WALL) != WALL
 
 
-def move_player(state: GameState, dy: int, dx: int) -> None: ...
+def move_player(state: GameState, dy: int, dx: int) -> None:
+    y, x = state.player
+    new_pos = (y + dy, x + dx)
+    if is_walkable(state.grid, new_pos):
+        state.player = new_pos

@@ -1,4 +1,4 @@
-from roguelike.game import FLOOR, Grid, WALL
+from roguelike.game import FLOOR, WALL, Grid
 
 
 def make_box_room(height: int, width: int) -> Grid:
