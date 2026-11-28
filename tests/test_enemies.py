@@ -5,7 +5,7 @@ from roguelike.game import FLOOR, WALL, GameState, Grid, Pos, enemies_act
 from roguelike.mapgen import generate_dungeon
 
 
-def enemy_at(pos: Pos) -> Entity:
+def creature(pos: Pos) -> Entity:
     return Entity(pos=pos, glyph="o", name="the dream creature", hp=3, power=1)
 
 
@@ -16,7 +16,7 @@ def make_state(player: Pos, enemies: list[Entity]) -> GameState:
 
 
 def test_seen_enemy_steps_towards_the_player() -> None:
-    enemy = enemy_at((2, 5))
+    enemy = creature((2, 5))
     state = make_state(player=(1, 1), enemies=[enemy])
     enemies_act(state)
     # The gap across (4) is bigger than the gap down (1), so it steps across.
@@ -24,7 +24,7 @@ def test_seen_enemy_steps_towards_the_player() -> None:
 
 
 def test_unseen_enemy_waits() -> None:
-    enemy = enemy_at((2, 5))
+    enemy = creature((2, 5))
     state = make_state(player=(1, 1), enemies=[enemy])
     state.visible = set()
     enemies_act(state)
@@ -32,7 +32,7 @@ def test_unseen_enemy_waits() -> None:
 
 
 def test_enemy_steps_round_a_wall_on_the_other_axis() -> None:
-    enemy = enemy_at((2, 5))
+    enemy = creature((2, 5))
     state = make_state(player=(1, 1), enemies=[enemy])
     state.grid[(2, 4)] = WALL
     enemies_act(state)
@@ -40,15 +40,15 @@ def test_enemy_steps_round_a_wall_on_the_other_axis() -> None:
 
 
 def test_enemy_does_not_walk_onto_another_enemy() -> None:
-    enemy = enemy_at((2, 5))
+    enemy = creature((2, 5))
     # The enemy acts first, while the other one still stands in its way.
-    state = make_state(player=(2, 1), enemies=[enemy, enemy_at((2, 4))])
+    state = make_state(player=(2, 1), enemies=[enemy, creature((2, 4))])
     enemies_act(state)
     assert enemy.pos == (2, 5)
 
 
 def test_enemy_does_not_walk_onto_the_player() -> None:
-    enemy = enemy_at((2, 5))
+    enemy = creature((2, 5))
     state = make_state(player=(2, 4), enemies=[enemy])
     enemies_act(state)
     assert enemy.pos == (2, 5)

@@ -75,16 +75,16 @@ shows on screen. Use `--seed 42`.
 ## Step 6: Combat, winning and losing
 
 Covered by tests: an attack takes power off HP, bumping an enemy attacks it instead of moving, an
-enemy next to the player attacks, a dead enemy is removed, an attack is logged, and reaching the
-stairs wins (`tests/test_combat.py`). Everything below only shows on screen. Use an 80 × 24
+enemy next to the player attacks, a dead enemy is removed, an attack is logged, reaching the
+stairs wins, 0 HP is dead, and enemies do not act once the game is won (`tests/test_combat.py`). Everything below only shows on screen. Use an 80 × 24
 terminal.
 
-- [ ] A status line under the map shows the player's HP, and it goes down when a dream creature hits.
-- [ ] The last three messages show under the status line, newest last, and older ones scroll off.
-- [ ] Killing a dream creature removes it from the map and logs its death.
-- [ ] Stepping onto `>` shows a win screen that says how to restart (`r`) and quit (`q`).
-- [ ] Being killed shows a death screen with the same two keys.
-- [ ] On either screen, movement keys do nothing.
-- [ ] `r` starts a new game on a different map, with full HP and an empty message log.
-- [ ] `q` on either screen quits and leaves the terminal intact.
-- [ ] Done when: I have won once and died once.
+- [x] A status line under the map shows the player's HP, and it goes down when a dream creature hits.
+- [x] The last three messages show under the status line, newest last, and older ones scroll off.
+- [x] Killing a dream creature removes it from the map and logs its death.
+- [x] Stepping onto `>` shows a win screen that says how to restart (`r`) and quit (`q`).
+- [x] Being killed shows a death screen with the same two keys.
+- [x] On either screen, movement keys do nothing.
+- [x] `r` starts a new game on a different map, with full HP and an empty message log.
+- [x] `q` on either screen quits and leaves the terminal intact.
+- [x] Done when: I have won once and died once.
