@@ -1,0 +1,50 @@
+from roguelike.fov import compute_fov, line, update_fov
+from roguelike.game import FLOOR, WALL, GameState
+
+RADIUS = 8
+
+
+def test_line_runs_from_start_to_end() -> None:
+    cells = line((0, 0), (3, 7))
+    assert cells[0] == (0, 0)
+    assert cells[-1] == (3, 7)
+
+
+def test_line_moves_one_cell_per_step() -> None:
+    # Steep and heading up-left, so the line has to step on both axes in the negative direction.
+    cells = line((5, 5), (-1, 2))
+    for (y1, x1), (y2, x2) in zip(cells, cells[1:]):
+        assert max(abs(y2 - y1), abs(x2 - x1)) == 1
+
+
+def wall_in_corridor() -> dict[tuple[int, int], str]:
+    """A one-cell-high corridor: floor, floor, wall, floor. Everything else is wall."""
+    return {(5, 5): FLOOR, (5, 6): FLOOR, (5, 7): WALL, (5, 8): FLOOR}
+
+
+def test_wall_blocks_sight_beyond_it() -> None:
+    visible = compute_fov(wall_in_corridor(), (5, 5), RADIUS)
+    assert (5, 8) not in visible
+
+
+def test_the_blocking_wall_is_visible() -> None:
+    visible = compute_fov(wall_in_corridor(), (5, 5), RADIUS)
+    assert (5, 7) in visible
+
+
+def test_view_is_a_circle() -> None:
+    grid = {(y, x): FLOOR for y in range(21) for x in range(21)}
+    visible = compute_fov(grid, (10, 10), RADIUS)
+    assert (10, 18) in visible
+    # Six down and six across is inside the square but 8.5 away, outside the circle.
+    assert (16, 16) not in visible
+
+
+def test_explored_keeps_tiles_seen_earlier() -> None:
+    grid = {(1, x): FLOOR for x in range(1, 21)}
+    state = GameState(grid=grid, player=(1, 1))
+    update_fov(state, RADIUS)
+    state.player = (1, 20)
+    update_fov(state, RADIUS)
+    assert (1, 1) not in state.visible
+    assert (1, 1) in state.explored
