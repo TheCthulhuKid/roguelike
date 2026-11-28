@@ -1,5 +1,3 @@
-""""""
-
 import curses
 
 MOVES: dict[int, tuple[int, int]] = {
@@ -22,20 +20,21 @@ def clamp(value: int, low: int, high: int) -> int:
 def run(stdscr: curses.window) -> None:
     """The game loop. Capture the key and move the character."""
     row, col = 5, 10
+    curses.curs_set(0)
     while True:
         stdscr.erase()
-        stdscr.addch(row, col, "@")
+        stdscr.insch(row, col, "@")
         stdscr.refresh()
         key = stdscr.getch()
         if key == ord("q"):
             break
+        height, width = stdscr.getmaxyx()
         dy, dx = MOVES.get(key, (0, 0))
-        row += dy
-        col += dx
+        row = clamp(row + dy, 0, height - 1)
+        col = clamp(col + dx, 0, width - 1)
 
 
 def main() -> None:
-    """"""
     curses.wrapper(run)
 
 
