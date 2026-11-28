@@ -18,8 +18,9 @@ on screen went when walls took over that job in step 2.
 
 ## Step 2: The map as data
 
-Covered by tests: walls block the player, floor lets them move, and the box room has walls on its
-edge and floor inside (`tests/test_game.py`). Everything below only shows on screen.
+Covered by tests: walls block the player and floor lets them move (`tests/test_game.py`). The box
+room test went with `make_box_room` when the generated dungeon replaced it in step 3. Everything
+below only shows on screen.
 
 - [x] The game starts with a box room drawn in `#` and `.`, and the `@` inside it.
 - [x] The `@` can walk to every floor tile, including those next to each corner.
@@ -34,10 +35,10 @@ Covered by tests: rooms overlap only when they share more than a wall, the flood
 walls, the same seed gives the same map, and the stairs are reachable for 50 seeds
 (`tests/test_mapgen.py`). Everything below only shows on screen. Use an 80 × 24 terminal.
 
-- [ ] `--seed 42` draws the whole map with no crash, and the `@` starts inside a room.
-- [ ] Quitting and running `--seed 42` again shows the same map.
-- [ ] Running without `--seed` twice shows two different maps.
-- [ ] There are several rooms, and none of them overlap.
-- [ ] Every room has a corridor into it, and the `@` can walk along the corridors.
-- [ ] One `>` is on the map, and the `@` can walk onto it.
-- [ ] `q` still quits and leaves the terminal intact.
+- [x] `--seed 42` draws the whole map with no crash, and the `@` starts inside a room.
+- [x] Quitting and running `--seed 42` again shows the same map.
+- [x] Running without `--seed` twice shows two different maps.
+- [x] There are several rooms, and none of them overlap.
+- [x] Every room has a corridor into it, and the `@` can walk along the corridors.
+- [x] One `>` is on the map, and the `@` can walk onto it.
+- [x] `q` still quits and leaves the terminal intact.

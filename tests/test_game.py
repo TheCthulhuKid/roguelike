@@ -1,5 +1,4 @@
 from roguelike.game import FLOOR, WALL, GameState, move_player
-from roguelike.mapgen import make_box_room
 
 
 def make_state() -> GameState:
@@ -18,12 +17,3 @@ def test_moving_onto_floor_moves_the_player() -> None:
     state = make_state()
     move_player(state, 0, 1)
     assert state.player == (1, 2)
-
-
-def test_box_room_has_walls_on_the_edge_and_floor_inside() -> None:
-    grid = make_box_room(4, 5)
-    assert grid[(0, 0)] == WALL
-    assert grid[(0, 2)] == WALL
-    assert grid[(3, 4)] == WALL
-    assert grid[(1, 1)] == FLOOR
-    assert grid[(2, 3)] == FLOOR

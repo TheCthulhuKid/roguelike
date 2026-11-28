@@ -1,7 +1,9 @@
+import argparse
 import curses
+import random
 
 from roguelike.game import DOWN, LEFT, RIGHT, UP, GameState, move_player
-from roguelike.mapgen import make_box_room
+from roguelike.mapgen import generate_dungeon
 from roguelike.render import render
 
 MOVES: dict[int, tuple[int, int]] = {
@@ -14,12 +16,14 @@ MOVES: dict[int, tuple[int, int]] = {
     curses.KEY_RIGHT: RIGHT,
     ord("d"): RIGHT,
 }
+MAP_HEIGHT = 20
+MAP_WIDTH = 78
 
 
-def run(stdscr: curses.window) -> None:
+def run(stdscr: curses.window, rng: random.Random) -> None:
     """The game loop. Capture the key and move the character. Calls `render` to display the game."""
-    y, x = stdscr.getmaxyx()
-    state = GameState(grid=make_box_room(y - 1, x - 1), player=(1, 1))
+    grid, start = generate_dungeon(rng, MAP_HEIGHT, MAP_WIDTH)
+    state = GameState(grid=grid, player=start)
     curses.curs_set(0)
     while True:
         render(stdscr, state)
@@ -30,7 +34,18 @@ def run(stdscr: curses.window) -> None:
 
 
 def main() -> None:
-    curses.wrapper(run)
+    parser = argparse.ArgumentParser(
+        prog="roguelike", description="A roguelike that runs in your terminal."
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="Seed for the map.",
+    )
+    args = parser.parse_args()
+    rng = random.Random(args.seed)
+
+    curses.wrapper(run, rng)
 
 
 if __name__ == "__main__":

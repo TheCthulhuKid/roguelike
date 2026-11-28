@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from roguelike.game import DIRECTIONS, FLOOR, STAIRS, WALL, Grid, Pos, is_walkable
 
 ROOM_MIN = 3
+ROOM_MAX = 10
+MAX_ATTEMPTS = 30
 
 
 @dataclass(frozen=True)
@@ -38,14 +40,6 @@ class Rect:
         return y, x
 
 
-def make_box_room(height: int, width: int) -> Grid:
-    return {
-        (y, x): WALL if y in (0, height - 1) or x in (0, width - 1) else FLOOR
-        for y in range(height)
-        for x in range(width)
-    }
-
-
 def carve_room(grid: Grid, room: Rect) -> None:
     for row in range(room.y + 1, room.bottom):
         for col in range(room.x + 1, room.right):
@@ -68,7 +62,28 @@ def carve_line(grid: Grid, start: Pos, end: Pos) -> None:
             grid[(row, col)] = FLOOR
 
 
-def generate_dungeon(rng: random.Random, height: int, width: int) -> tuple[Grid, Pos]: ...
+def generate_dungeon(rng: random.Random, height: int, width: int) -> tuple[Grid, Pos]:
+    grid = {(y, x): WALL for y in range(height) for x in range(width)}
+    rooms = []
+
+    for _ in range(MAX_ATTEMPTS):
+        room_h = rng.randint(ROOM_MIN, ROOM_MAX)
+        room_w = rng.randint(ROOM_MIN, ROOM_MAX)
+        y = rng.randint(0, height - room_h)
+        x = rng.randint(0, width - room_w)
+        room = Rect(y=y, x=x, height=room_h, width=room_w)
+
+        if any(room.intersects(other_room) for other_room in rooms):
+            continue
+
+        carve_room(grid, room)
+        if rooms:
+            carve_corridor(grid, rooms[-1].center(), room.center(), rng)
+        rooms.append(room)
+
+    start = rooms[0].center()
+    grid[rooms[-1].center()] = STAIRS
+    return grid, start
 
 
 def flood_fill(grid: Grid, start: Pos) -> set[Pos]:
