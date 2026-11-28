@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 type Pos = tuple[int, int]
 type Grid = dict[Pos, str]
@@ -17,6 +17,8 @@ DIRECTIONS = (UP, DOWN, LEFT, RIGHT)
 class GameState:
     grid: Grid
     player: Pos
+    visible: set[Pos] = field(default_factory=set)
+    explored: set[Pos] = field(default_factory=set)
 
 
 def is_walkable(grid: Grid, pos: Pos) -> bool:

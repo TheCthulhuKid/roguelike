@@ -2,6 +2,7 @@ import argparse
 import curses
 import random
 
+from roguelike.fov import FOV_RADIUS, update_fov
 from roguelike.game import DOWN, LEFT, RIGHT, UP, GameState, move_player
 from roguelike.mapgen import generate_dungeon
 from roguelike.render import render
@@ -25,12 +26,14 @@ def run(stdscr: curses.window, rng: random.Random) -> None:
     grid, start = generate_dungeon(rng, MAP_HEIGHT, MAP_WIDTH)
     state = GameState(grid=grid, player=start)
     curses.curs_set(0)
+    update_fov(state, FOV_RADIUS)
     while True:
         render(stdscr, state)
         key = stdscr.getch()
         if key == ord("q"):
             break
         move_player(state, *MOVES.get(key, (0, 0)))
+        update_fov(state, FOV_RADIUS)
 
 
 def main() -> None:

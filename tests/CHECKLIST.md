@@ -49,10 +49,10 @@ Covered by tests: a line runs from its start to its end one cell at a time, a wa
 but is itself visible, the view is a circle of radius 8, and explored tiles stay explored once out
 of sight (`tests/test_fov.py`). Everything below only shows on screen. Use `--seed 42`.
 
-- [ ] At the start only the cells around the `@` are drawn, including the walls of the first room.
-- [ ] Cells the `@` has never seen are blank.
-- [ ] Walking into a corridor and round its corner reveals the corridor ahead.
-- [ ] A room the `@` has left stays on screen, drawn dimmer than the cells in view.
-- [ ] Walking back into a dim room draws it at full brightness again.
-- [ ] The `>` stays hidden until it comes into view.
-- [ ] `q` still quits and leaves the terminal intact.
+- [x] At the start only the cells around the `@` are drawn, including the walls of the first room.
+- [x] Cells the `@` has never seen are blank.
+- [x] Walking into a corridor and round its corner reveals the corridor ahead.
+- [x] A room the `@` has left stays on screen, drawn dimmer than the cells in view.
+- [x] Walking back into a dim room draws it at full brightness again.
+- [x] The `>` stays hidden until it comes into view.
+- [x] `q` still quits and leaves the terminal intact.
