@@ -4,8 +4,8 @@ Tick these off by playing. Run the game with `.venv/bin/python -m roguelike`.
 
 ## Step 1: A moving @
 
-Covered by tests: `clamp` keeps a value inside its range (`tests/test_main.py`).
-Everything below only shows on screen.
+Covered by tests: none. Everything below was checked by hand. The `clamp` test that kept the `@`
+on screen went when walls took over that job in step 2.
 
 - [x] The game starts and shows an `@`. No blinking cursor is visible.
 - [x] The arrow keys move the `@` one cell up, down, left and right.
@@ -21,8 +21,9 @@ Everything below only shows on screen.
 Covered by tests: walls block the player, floor lets them move, and the box room has walls on its
 edge and floor inside (`tests/test_game.py`). Everything below only shows on screen.
 
-- [ ] The game starts with a box room drawn in `#` and `.`, and the `@` inside it.
-- [ ] The `@` can walk to every floor tile, including those next to each corner.
-- [ ] Walking into each of the four walls leaves the `@` where it was, with no crash.
-- [ ] No old `@` is left behind as you walk.
-- [ ] `q` still quits and leaves the terminal intact.
+- [x] The game starts with a box room drawn in `#` and `.`, and the `@` inside it.
+- [x] The `@` can walk to every floor tile, including those next to each corner.
+- [x] Walking into each of the four walls leaves the `@` where it was, with no crash.
+- [x] No old `@` is left behind as you walk.
+- [x] The walls stay straight on the `@`'s row as you walk.
+- [x] `q` still quits and leaves the terminal intact.
