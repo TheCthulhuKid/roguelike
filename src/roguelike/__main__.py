@@ -1,18 +1,18 @@
 import curses
 
-from roguelike.game import GameState, move_player
+from roguelike.game import DOWN, LEFT, RIGHT, UP, GameState, move_player
 from roguelike.mapgen import make_box_room
 from roguelike.render import render
 
 MOVES: dict[int, tuple[int, int]] = {
-    curses.KEY_UP: (-1, 0),
-    ord("w"): (-1, 0),
-    curses.KEY_DOWN: (1, 0),
-    ord("s"): (1, 0),
-    curses.KEY_LEFT: (0, -1),
-    ord("a"): (0, -1),
-    curses.KEY_RIGHT: (0, 1),
-    ord("d"): (0, 1),
+    curses.KEY_UP: UP,
+    ord("w"): UP,
+    curses.KEY_DOWN: DOWN,
+    ord("s"): DOWN,
+    curses.KEY_LEFT: LEFT,
+    ord("a"): LEFT,
+    curses.KEY_RIGHT: RIGHT,
+    ord("d"): RIGHT,
 }
 
 

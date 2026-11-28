@@ -9,6 +9,8 @@ HEIGHT, WIDTH = 20, 78
 def test_rects_intersect_only_when_they_overlap() -> None:
     room = Rect(y=0, x=0, height=5, width=5)
     assert room.intersects(Rect(y=2, x=2, height=5, width=5))
+    # A wide, short room: its right edge comes from its width, not its height.
+    assert Rect(y=0, x=15, height=5, width=5).intersects(Rect(y=0, x=10, height=3, width=20))
     # Rooms that share a wall do not overlap.
     assert not room.intersects(Rect(y=0, x=4, height=5, width=5))
 

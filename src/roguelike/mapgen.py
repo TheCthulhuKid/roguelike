@@ -1,7 +1,10 @@
 import random
+from collections import deque
 from dataclasses import dataclass
 
-from roguelike.game import FLOOR, STAIRS, WALL, Grid, Pos
+from roguelike.game import DIRECTIONS, FLOOR, STAIRS, WALL, Grid, Pos, is_walkable
+
+ROOM_MIN = 3
 
 
 @dataclass(frozen=True)
@@ -13,9 +16,26 @@ class Rect:
     height: int
     width: int
 
-    def intersects(self, other: Rect) -> bool: ...
+    @property
+    def bottom(self) -> int:
+        return self.y + self.height - 1
 
-    def center(self) -> Pos: ...
+    @property
+    def right(self) -> int:
+        return self.x + self.width - 1
+
+    def intersects(self, other: Rect) -> bool:
+        return not (
+            self.bottom <= other.y
+            or self.y >= other.bottom
+            or self.right <= other.x
+            or self.x >= other.right
+        )
+
+    def center(self) -> Pos:
+        y = self.y + self.height // 2
+        x = self.x + self.width // 2
+        return y, x
 
 
 def make_box_room(height: int, width: int) -> Grid:
@@ -26,13 +46,41 @@ def make_box_room(height: int, width: int) -> Grid:
     }
 
 
-def carve_room(grid: Grid, room: Rect) -> None: ...
+def carve_room(grid: Grid, room: Rect) -> None:
+    for row in range(room.y + 1, room.bottom):
+        for col in range(room.x + 1, room.right):
+            grid[(row, col)] = FLOOR
 
 
-def carve_corridor(grid: Grid, start: Pos, end: Pos, rng: random.Random) -> None: ...
+def carve_corridor(grid: Grid, start: Pos, end: Pos, rng: random.Random) -> None:
+    y1, x1 = start
+    y2, x2 = end
+    corner = rng.choice([(y1, x2), (y2, x1)])
+    carve_line(grid, start, corner)
+    carve_line(grid, corner, end)
+
+
+def carve_line(grid: Grid, start: Pos, end: Pos) -> None:
+    start_y, start_x = start
+    end_y, end_x = end
+    for row in range(min(start_y, end_y), max(start_y, end_y) + 1):
+        for col in range(min(start_x, end_x), max(start_x, end_x) + 1):
+            grid[(row, col)] = FLOOR
 
 
 def generate_dungeon(rng: random.Random, height: int, width: int) -> tuple[Grid, Pos]: ...
 
 
-def flood_fill(grid: Grid, start: Pos) -> set[Pos]: ...
+def flood_fill(grid: Grid, start: Pos) -> set[Pos]:
+    """Return every position reachable from start by walking up, down, left and right."""
+    visited = {start}
+    to_visit = deque([start])
+
+    while to_visit:
+        y, x = to_visit.popleft()
+        for dy, dx in DIRECTIONS:
+            neighbour = (y + dy, x + dx)
+            if neighbour not in visited and is_walkable(grid, neighbour):
+                visited.add(neighbour)
+                to_visit.append(neighbour)
+    return visited
