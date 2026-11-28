@@ -1,5 +1,16 @@
 from roguelike.entities import Entity, make_player
-from roguelike.game import FLOOR, STAIRS, GameState, Pos, attack, enemies_act, is_won, move_player
+from roguelike.game import (
+    FLOOR,
+    STAIRS,
+    GameState,
+    Pos,
+    attack,
+    enemies_act,
+    is_dead,
+    is_won,
+    move_player,
+    take_turn,
+)
 
 
 def creature(pos: Pos, hp: int = 3, power: int = 1) -> Entity:
@@ -56,3 +67,18 @@ def test_reaching_the_stairs_wins() -> None:
     assert not is_won(state)
     move_player(state, 0, 1)
     assert is_won(state)
+
+
+def test_zero_hp_is_dead() -> None:
+    state = make_state([])
+    assert not is_dead(state)
+    state.player.hp = 0
+    assert is_dead(state)
+
+
+def test_enemies_do_not_act_once_won() -> None:
+    enemy = creature((1, 4))
+    state = make_state([enemy])
+    state.grid[(1, 2)] = STAIRS
+    take_turn(state, 0, 1)
+    assert enemy.pos == (1, 4)

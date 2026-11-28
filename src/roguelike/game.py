@@ -2,7 +2,7 @@ import random
 from collections import deque
 from dataclasses import dataclass, field
 
-lazy from roguelike.entities import Entity, make_player, spawn_enemies
+lazy from roguelike.entities import ENEMY_COUNT, Entity, make_player, spawn_enemies
 lazy from roguelike.fov import FOV_RADIUS, update_fov
 lazy from roguelike.mapgen import generate_dungeon
 
@@ -45,18 +45,26 @@ def attack(state: GameState, attacker: Entity, defender: Entity) -> None:
 
 def enemy_at(state: GameState, pos: Pos) -> Entity | None:
     """The enemy standing on pos, if there is one."""
+    return next((enemy for enemy in state.enemies if enemy.pos == pos), None)
 
 
 def is_won(state: GameState) -> bool:
     """True once the player stands on the stairs."""
+    return state.grid.get(state.player.pos) == STAIRS
 
 
 def is_dead(state: GameState) -> bool:
     """True once the player's HP is 0 or less."""
+    return state.player.hp <= 0
 
 
 def new_game(rng: random.Random, height: int, width: int) -> GameState:
     """A fresh dungeon, player and enemies; used at start-up and on restart."""
+    grid, rooms = generate_dungeon(rng, height, width)
+    enemies = spawn_enemies(rng, grid, rooms, ENEMY_COUNT)
+    state = GameState(grid=grid, player=make_player(rooms[0].center()), enemies=enemies)
+    update_fov(state, FOV_RADIUS)
+    return state
 
 
 def is_walkable(grid: Grid, pos: Pos) -> bool:
@@ -75,6 +83,10 @@ def is_blocked(state: GameState, pos: Pos) -> bool:
 def move_player(state: GameState, dy: int, dx: int) -> None:
     y, x = state.player.pos
     new_pos = (y + dy, x + dx)
+    target = enemy_at(state, new_pos)
+    if target is not None:
+        attack(state, state.player, target)
+        return
     if not is_blocked(state, new_pos):
         state.player.pos = new_pos
 
@@ -91,6 +103,9 @@ def step_towards(state: GameState, enemy: Entity, target: Pos) -> None:
 
     candidates = [y_step, x_step] if abs(dy) > abs(dx) else [x_step, y_step]
     for cell in candidates:
+        if cell == state.player.pos:
+            attack(state, enemy, state.player)
+            return
         if cell != enemy.pos and not is_blocked(state, cell):
             enemy.pos = cell
             return
@@ -104,6 +119,8 @@ def sign(n: int) -> int:
 def enemies_act(state: GameState) -> None:
     """Each enemy in state.visible steps towards the player; the rest wait."""
     for enemy in state.enemies:
+        if is_dead(state):
+            return
         if enemy.pos in state.visible:
             step_towards(state, enemy, state.player.pos)
 
@@ -112,4 +129,6 @@ def take_turn(state: GameState, dy: int, dx: int) -> None:
     """The player moves, the view updates, then the enemies act."""
     move_player(state, dy, dx)
     update_fov(state, FOV_RADIUS)
+    if is_won(state):
+        return
     enemies_act(state)

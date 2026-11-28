@@ -2,10 +2,17 @@ import argparse
 import curses
 import random
 
-from roguelike.entities import ENEMY_COUNT, make_player, spawn_enemies
-from roguelike.fov import FOV_RADIUS, update_fov
-from roguelike.game import DOWN, LEFT, RIGHT, UP, GameState, take_turn
-from roguelike.mapgen import generate_dungeon
+from roguelike.game import (
+    DOWN,
+    LEFT,
+    MESSAGE_LINES,
+    RIGHT,
+    UP,
+    is_dead,
+    is_won,
+    new_game,
+    take_turn,
+)
 from roguelike.render import render
 
 MOVES: dict[int, tuple[int, int]] = {
@@ -20,20 +27,28 @@ MOVES: dict[int, tuple[int, int]] = {
 }
 MAP_HEIGHT = 20
 MAP_WIDTH = 78
+SCREEN_HEIGHT = MAP_HEIGHT + 1 + MESSAGE_LINES
 
 
 def run(stdscr: curses.window, rng: random.Random) -> None:
     """The game loop. Read a key and play a turn. Calls `render` to display the game."""
-    grid, rooms = generate_dungeon(rng, MAP_HEIGHT, MAP_WIDTH)
-    enemies = spawn_enemies(rng, grid, rooms, ENEMY_COUNT)
-    state = GameState(grid=grid, player=make_player(rooms[0].center()), enemies=enemies)
+    rows, cols = stdscr.getmaxyx()
+    if rows < SCREEN_HEIGHT or cols < MAP_WIDTH:
+        raise SystemExit(
+            f"The terminal is {cols} × {rows}; the game needs {MAP_WIDTH} × {SCREEN_HEIGHT}."
+        )
+    state = new_game(rng, MAP_HEIGHT, MAP_WIDTH)
     curses.curs_set(0)
-    update_fov(state, FOV_RADIUS)
     while True:
         render(stdscr, state)
         key = stdscr.getch()
         if key == ord("q"):
             break
+        if is_won(state) or is_dead(state):
+            # Reusing the same rng gives the next map, so a --seed run plays out the same way every time.
+            if key == ord("r"):
+                state = new_game(rng, MAP_HEIGHT, MAP_WIDTH)
+            continue
         if key in MOVES:
             take_turn(state, *MOVES[key])
 
