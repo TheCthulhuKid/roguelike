@@ -128,3 +128,20 @@ on screen. Use `--seed 7`.
 - [x] A creature next to the `@` attacks and does not move.
 - [x] A creature that loses sight of the `@` still stops, as before.
 - [x] Moving stays instant with all five creatures in view.
+
+## Step 11: A healing potion and a one-slot inventory
+
+Covered by tests: walking onto a potion picks it up, a full slot leaves a second potion on the
+floor, healing stops at the maximum HP, drinking empties the slot, and drinking lets the enemies
+act (`tests/test_items.py`). Everything below only shows on screen. Use `--seed 7`.
+
+- [ ] Potions show as `!` in their own colour, and two are on the map.
+- [ ] A potion seen earlier stays drawn dim once it is out of view.
+- [ ] A creature standing on a potion hides it.
+- [ ] Walking onto a potion removes the `!` and logs the pick-up.
+- [ ] The status line shows the potion in the slot, and an empty slot when there is none.
+- [ ] Walking onto a second potion with a full slot leaves the `!` there and logs why.
+- [ ] `e` drinks: the HP goes up, the slot empties and the log says so.
+- [ ] `e` with an empty slot logs that there is nothing to drink, and no creature moves.
+- [ ] After a restart with `r` the slot is empty.
+- [ ] The README lists the `e` key.
