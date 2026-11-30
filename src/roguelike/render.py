@@ -1,10 +1,36 @@
 import curses
 
-from roguelike.game import GameState, is_dead, is_won
+from roguelike.entities import ENEMY_GLYPH, PLAYER_GLYPH
+from roguelike.game import FLOOR, STAIRS, WALL, GameState, is_dead, is_won
 
 WIN_TEXT = "You found the stairs and escaped!"
 DEATH_TEXT = "The dream creatures got you."
 END_HINT = "Press r to play again or q to quit."
+GLYPH_PAIRS: dict[str, int] = {WALL: 1, FLOOR: 2, STAIRS: 3, PLAYER_GLYPH: 4, ENEMY_GLYPH: 5}
+PAIR_COLOURS: dict[int, int] = {
+    1: curses.COLOR_YELLOW,
+    2: curses.COLOR_CYAN,
+    3: curses.COLOR_MAGENTA,
+    4: curses.COLOR_GREEN,
+    5: curses.COLOR_RED,
+}
+
+
+def init_colours() -> None:
+    """Define the colour pairs once; does nothing on a terminal without colour."""
+    if not curses.has_colors():
+        return
+    # -1 as the background keeps the terminal's own, so a light terminal is not painted black.
+    curses.use_default_colors()
+    for pair, colour in PAIR_COLOURS.items():
+        curses.init_pair(pair, colour, -1)
+
+
+def glyph_attr(glyph: str) -> int:
+    """The attribute to draw glyph with: its colour pair, or plain without colour."""
+    if not curses.has_colors():
+        return curses.A_NORMAL
+    return curses.color_pair(GLYPH_PAIRS[glyph])
 
 
 def render(stdscr: curses.window, state: GameState) -> None:
@@ -25,13 +51,13 @@ def draw_map(stdscr: curses.window, state: GameState) -> None:
     player."""
     for pos, tile in state.grid.items():
         if pos in state.visible:
-            stdscr.addch(*pos, tile)
+            stdscr.addch(*pos, tile, glyph_attr(tile))
         elif pos in state.explored:
-            stdscr.addch(*pos, tile, curses.A_DIM)
+            stdscr.addch(*pos, tile, glyph_attr(tile) | curses.A_DIM)
     for enemy in state.enemies:
         if enemy.pos in state.visible:
-            stdscr.addch(*enemy.pos, enemy.glyph)
-    stdscr.addch(*state.player.pos, state.player.glyph)
+            stdscr.addch(*enemy.pos, enemy.glyph, glyph_attr(enemy.glyph))
+    stdscr.addch(*state.player.pos, state.player.glyph, glyph_attr(state.player.glyph))
 
 
 def draw_status(stdscr: curses.window, state: GameState) -> None:

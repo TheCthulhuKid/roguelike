@@ -76,6 +76,9 @@ You only see what is in your line of sight, up to 8 tiles away. Places you have 
 map, drawn dimmer, but a creature shows only while you can see it. A creature that has lost sight of
 you stops, so a corner and a head start can save you.
 
+On a terminal with colour, each glyph has its own: yellow walls, cyan floor, magenta stairs, a
+green `@` and red creatures. Without colour the game plays the same in plain text.
+
 The line under the map is your HP, and the three lines below it are the latest events.
 
 ## Tests

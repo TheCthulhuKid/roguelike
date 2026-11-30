@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import curses
 import random
 
@@ -13,7 +14,7 @@ from roguelike.game import (
     new_game,
     take_turn,
 )
-from roguelike.render import render
+from roguelike.render import init_colours, render
 
 MOVES: dict[int, tuple[int, int]] = {
     curses.KEY_UP: UP,
@@ -38,14 +39,18 @@ def run(stdscr: curses.window, rng: random.Random) -> None:
             f"The terminal is {cols} × {rows}; the game needs {MAP_WIDTH} × {SCREEN_HEIGHT}."
         )
     state = new_game(rng, MAP_HEIGHT, MAP_WIDTH)
-    curses.curs_set(0)
+    # Some terminals, vt100 among them, cannot hide the cursor; the game plays fine with it shown.
+    with contextlib.suppress(curses.error):
+        curses.curs_set(0)
+    init_colours()
     while True:
         render(stdscr, state)
         key = stdscr.getch()
         if key == ord("q"):
             break
         if is_won(state) or is_dead(state):
-            # Reusing the same rng gives the next map, so a --seed run plays out the same way every time.
+            # Reusing the same rng gives the next map, so a --seed run plays out the same way
+            # every time.
             if key == ord("r"):
                 state = new_game(rng, MAP_HEIGHT, MAP_WIDTH)
             continue

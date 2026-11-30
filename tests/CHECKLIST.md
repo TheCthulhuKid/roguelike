@@ -88,3 +88,17 @@ terminal.
 - [x] `r` starts a new game on a different map, with full HP and an empty message log.
 - [x] `q` on either screen quits and leaves the terminal intact.
 - [x] Done when: I have won once and died once.
+
+## Step 8: Colour
+
+Covered by tests: none. Colour only shows on screen, so everything below is checked by hand. Use
+an 80 × 24 terminal.
+
+- [x] Walls are yellow, floor is cyan, the `@` is green and a dream creature `Q` is red.
+- [x] The `>` is magenta once it comes into view.
+- [x] A room the `@` has left keeps its colours, drawn dimmer than the cells in view.
+- [x] The terminal's own background shows behind the map; no black boxes on a light terminal.
+- [x] The status line, the messages and the win and death screens are still plain text.
+- [x] `r` after winning or dying starts a new game that is still in colour.
+- [x] `TERM=vt100 .venv/bin/python -m roguelike` starts with no crash and plays in plain text.
+- [x] `q` still quits and leaves the terminal intact, with and without `TERM=vt100`.
