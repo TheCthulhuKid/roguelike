@@ -17,9 +17,8 @@ def make_state(player: Pos, enemies: list[Entity]) -> GameState:
 
 def test_seen_enemy_steps_towards_the_player() -> None:
     enemy = creature((2, 5))
-    state = make_state(player=(1, 1), enemies=[enemy])
+    state = make_state(player=(2, 1), enemies=[enemy])
     enemies_act(state)
-    # The gap across (4) is bigger than the gap down (1), so it steps across.
     assert enemy.pos == (2, 4)
 
 
@@ -39,12 +38,33 @@ def test_enemy_steps_round_a_wall_on_the_other_axis() -> None:
     assert enemy.pos == (1, 5)
 
 
-def test_enemy_does_not_walk_onto_another_enemy() -> None:
+def test_enemy_steps_round_another_enemy() -> None:
     enemy = creature((2, 5))
     # The enemy acts first, while the other one still stands in its way.
     state = make_state(player=(2, 1), enemies=[enemy, creature((2, 4))])
     enemies_act(state)
-    assert enemy.pos == (2, 5)
+    assert enemy.pos in {(1, 5), (3, 5)}
+
+
+def test_enemy_walks_round_a_u_shaped_wall() -> None:
+    enemy = creature((0, 3))
+    state = make_state(player=(3, 3), enemies=[enemy])
+    # A U round the player, closed towards the enemy and open at the bottom, at (4, 3).
+    for cell in [(2, 2), (2, 3), (2, 4), (3, 2), (3, 4), (4, 2), (4, 4)]:
+        state.grid[cell] = WALL
+    # The shortest way round to the opening is ten steps.
+    for _ in range(10):
+        enemies_act(state)
+    assert enemy.pos == (4, 3)
+
+
+def test_enemy_with_no_path_waits() -> None:
+    enemy = creature((0, 3))
+    state = make_state(player=(3, 3), enemies=[enemy])
+    for cell in [(2, 3), (4, 3), (3, 2), (3, 4)]:
+        state.grid[cell] = WALL
+    enemies_act(state)
+    assert enemy.pos == (0, 3)
 
 
 def test_enemy_does_not_walk_onto_the_player() -> None:

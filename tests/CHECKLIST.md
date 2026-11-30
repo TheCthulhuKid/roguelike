@@ -109,9 +109,22 @@ Covered by tests: a wall blocks sight but is itself visible, the view is a circl
 explored tiles stay explored, and floor behind a gap in a far wall is seen (`tests/test_fov.py`).
 Everything below only shows on screen. Use `--seed 7`.
 
-- [ ] Standing in a room, all four of its walls are drawn with no missing cells, corners included.
-- [ ] Looking along a corridor, both of its walls are drawn unbroken as far as the view reaches.
-- [ ] Standing in a doorway, the room beyond opens up as a wedge that widens with distance.
-- [ ] Nothing behind a wall is drawn until the `@` has a clear line to it.
-- [ ] Stepping left and right past a doorway moves the lit wedge in the room beyond the other way.
-- [ ] Dream creatures still appear only in view, and still chase once seen.
+- [x] Standing in a room, all four of its walls are drawn with no missing cells, corners included.
+- [x] Looking along a corridor, both of its walls are drawn unbroken as far as the view reaches.
+- [x] Standing in a doorway, the room beyond opens up as a wedge that widens with distance.
+- [x] Nothing behind a wall is drawn until the `@` has a clear line to it.
+- [x] Stepping left and right past a doorway moves the lit wedge in the room beyond the other way.
+- [x] Dream creatures still appear only in view, and still chase once seen.
+
+## Step 10: A* pathfinding
+
+Covered by tests: a seen enemy steps towards the player, steps round a wall and round another
+enemy, walks round a U-shaped wall, waits when there is no way through, and still attacks when
+next to the player (`tests/test_enemies.py`, `tests/test_combat.py`). Everything below only shows
+on screen. Use `--seed 7`.
+
+- [ ] A dream creature that has seen the `@` comes round a wall or a room corner to reach it.
+- [ ] Two creatures in a corridor do not stack; the one behind queues or takes another way.
+- [ ] A creature next to the `@` attacks and does not move.
+- [ ] A creature that loses sight of the `@` still stops, as before.
+- [ ] Moving stays instant with all five creatures in view.
