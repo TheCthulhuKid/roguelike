@@ -1,57 +1,28 @@
+import math
+
 from roguelike.game import GameState, Grid, Pos, is_walkable
 
 type Transform = tuple[int, int, int, int]
 
-OCTANTS: tuple[Transform, ...]
+# row->dy, col->dy, row->dx, col->dx
+OCTANTS: tuple[Transform, ...] = (
+    (-1, 0, 0, 1),
+    (-1, 0, 0, -1),
+    (1, 0, 0, 1),
+    (1, 0, 0, -1),
+    (0, 1, 1, 0),
+    (0, -1, 1, 0),
+    (0, 1, -1, 0),
+    (0, -1, -1, 0),
+)
 FOV_RADIUS = 8
 
 
-def line(start: Pos, end: Pos) -> list[Pos]:
-    """Cells on a Bresenham line from start to end, both included, in order."""
-    y, x = start
-    end_y, end_x = end
-
-    dist_y = abs(y - end_y)
-    dist_x = abs(x - end_x)
-    step_y = 1 if end_y > y else -1
-    step_x = 1 if end_x > x else -1
-
-    err = dist_x - dist_y
-    cells: list[Pos] = []
-    while True:
-        cells.append((y, x))
-        if (y, x) == end:
-            break
-        doubled = 2 * err
-        if doubled > -dist_y:
-            err -= dist_y
-            x += step_x
-        if doubled < dist_x:
-            err += dist_x
-            y += step_y
-    return cells
-
-
 def compute_fov(grid: Grid, origin: Pos, radius: int) -> set[Pos]:
-    """Cells within radius of origin; each ray stops at, and includes, the first wall."""
-    origin_y, origin_x = origin
-    visible: set[Pos] = set()
-    edges: list[Pos] = []
-    for offset in range(-radius, radius + 1):
-        edges.append((origin_y - radius, origin_x + offset))
-        edges.append((origin_y + radius, origin_x + offset))
-        edges.append((origin_y + offset, origin_x - radius))
-        edges.append((origin_y + offset, origin_x + radius))
-
-    for edge in edges:
-        for cell in line(origin, edge):
-            cell_y, cell_x = cell
-            dy, dx = cell_y - origin_y, cell_x - origin_x
-            if dy**2 + dx**2 > radius**2:
-                break
-            visible.add(cell)
-            if not is_walkable(grid, cell):
-                break
+    """Return cells within radius of origin that are visible."""
+    visible: set[Pos] = {origin}
+    for transform in OCTANTS:
+        scan_octant(grid, origin, radius, transform, 1, 0, 1, visible)
     return visible
 
 
@@ -63,6 +34,12 @@ def update_fov(state: GameState, radius: int) -> None:
 
 def to_grid(origin: Pos, transform: Transform, row: int, col: int) -> Pos:
     """The grid cell for an octant's local (row, col)."""
+    origin_y, origin_x = origin
+    row_to_dy, col_to_dy, row_to_dx, col_to_dx = transform
+
+    dy = row * row_to_dy + col * col_to_dy
+    dx = row * row_to_dx + col * col_to_dx
+    return origin_y + dy, origin_x + dx
 
 
 def scan_octant(
@@ -76,3 +53,24 @@ def scan_octant(
     visible: set[Pos],
 ) -> None:
     """Add the lit cells of one octant from row outwards to visible."""
+    if row > radius or start_slope > end_slope:
+        return
+    first_col = math.floor(row * start_slope + 0.5)
+    last_col = math.ceil(row * end_slope - 0.5)
+    previous_was_wall = None
+
+    for col in range(first_col, last_col + 1):
+        cell = to_grid(origin, transform, row, col)
+        if row**2 + col**2 <= radius**2:
+            visible.add(cell)
+        is_wall = not is_walkable(grid, cell)
+        if previous_was_wall and not is_wall:
+            start_slope = (col - 0.5) / row
+        if previous_was_wall is False and is_wall:
+            scan_octant(
+                grid, origin, radius, transform, row + 1, start_slope, (col - 0.5) / row, visible
+            )
+        previous_was_wall = is_wall
+
+    if previous_was_wall is False:
+        scan_octant(grid, origin, radius, transform, row + 1, start_slope, end_slope, visible)
