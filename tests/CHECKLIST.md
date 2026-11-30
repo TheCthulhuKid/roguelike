@@ -123,8 +123,8 @@ enemy, walks round a U-shaped wall, waits when there is no way through, and stil
 next to the player (`tests/test_enemies.py`, `tests/test_combat.py`). Everything below only shows
 on screen. Use `--seed 7`.
 
-- [ ] A dream creature that has seen the `@` comes round a wall or a room corner to reach it.
-- [ ] Two creatures in a corridor do not stack; the one behind queues or takes another way.
-- [ ] A creature next to the `@` attacks and does not move.
-- [ ] A creature that loses sight of the `@` still stops, as before.
-- [ ] Moving stays instant with all five creatures in view.
+- [x] A dream creature that has seen the `@` comes round a wall or a room corner to reach it.
+- [x] Two creatures in a corridor do not stack; the one behind queues or takes another way.
+- [x] A creature next to the `@` attacks and does not move.
+- [x] A creature that loses sight of the `@` still stops, as before.
+- [x] Moving stays instant with all five creatures in view.

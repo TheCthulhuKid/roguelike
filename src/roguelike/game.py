@@ -1,3 +1,4 @@
+import heapq
 import random
 from collections import deque
 from dataclasses import dataclass, field
@@ -91,29 +92,55 @@ def move_player(state: GameState, dy: int, dx: int) -> None:
         state.player.pos = new_pos
 
 
+def manhattan(a: Pos, b: Pos) -> int:
+    """Steps between a and b when moving in four directions with nothing in the way."""
+    ay, ax = a
+    by, bx = b
+    return abs(ay - by) + abs(ax - bx)
+
+
+def find_path(state: GameState, start: Pos, goal: Pos) -> list[Pos]:
+    """Cells to walk from start to goal: start left out, goal included. Empty if there is no way."""
+    frontier: list[tuple[int, Pos]] = [(0, start)]
+    came_from: dict[Pos, Pos] = {}
+    cost: dict[Pos, int] = {start: 0}
+    while frontier:
+        _, current = heapq.heappop(frontier)
+        if current == goal:
+            break
+        y, x = current
+        for dy, dx in DIRECTIONS:
+            neighbour = (y + dy, x + dx)
+            if is_blocked(state, neighbour) and neighbour != goal:
+                continue
+            new_cost = cost[current] + 1
+            if neighbour not in cost or new_cost < cost[neighbour]:
+                cost[neighbour] = new_cost
+                came_from[neighbour] = current
+                heapq.heappush(frontier, (new_cost + manhattan(neighbour, goal), neighbour))
+
+    if goal not in came_from:
+        return []
+
+    path: list[Pos] = []
+    cell = goal
+    while cell in came_from:
+        path.append(cell)
+        cell = came_from[cell]
+    path.reverse()
+    return path
+
+
 def step_towards(state: GameState, enemy: Entity, target: Pos) -> None:
-    """Greedy step along the axis with the bigger gap, else the other axis, else wait."""
-    y, x = enemy.pos
-    target_y, target_x = target
-    dy, dx = target_y - y, target_x - x
-    sign_y = sign(dy)
-    sign_x = sign(dx)
-    y_step = (y + sign_y, x)
-    x_step = (y, x + sign_x)
-
-    candidates = [y_step, x_step] if abs(dy) > abs(dx) else [x_step, y_step]
-    for cell in candidates:
-        if cell == state.player.pos:
-            attack(state, enemy, state.player)
-            return
-        if cell != enemy.pos and not is_blocked(state, cell):
-            enemy.pos = cell
-            return
-
-
-def sign(n: int) -> int:
-    """-1, 0 or 1, matching the sign of n."""
-    return (n > 0) - (n < 0)
+    """One step towards the target; attack if that cell is the player; wait if there is no path."""
+    path = find_path(state, enemy.pos, target)
+    if not path:
+        return
+    next_cell = path[0]
+    if next_cell == state.player.pos:
+        attack(state, enemy, state.player)
+        return
+    enemy.pos = next_cell
 
 
 def enemies_act(state: GameState) -> None:
