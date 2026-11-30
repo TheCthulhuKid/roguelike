@@ -1,21 +1,8 @@
 from roguelike.entities import make_player
-from roguelike.fov import compute_fov, line, update_fov
+from roguelike.fov import compute_fov, update_fov
 from roguelike.game import FLOOR, WALL, GameState
 
 RADIUS = 8
-
-
-def test_line_runs_from_start_to_end() -> None:
-    cells = line((0, 0), (3, 7))
-    assert cells[0] == (0, 0)
-    assert cells[-1] == (3, 7)
-
-
-def test_line_moves_one_cell_per_step() -> None:
-    # Steep and heading up-left, so the line has to step on both axes in the negative direction.
-    cells = line((5, 5), (-1, 2))
-    for (y1, x1), (y2, x2) in zip(cells, cells[1:]):
-        assert max(abs(y2 - y1), abs(x2 - x1)) == 1
 
 
 def wall_in_corridor() -> dict[tuple[int, int], str]:
@@ -39,6 +26,15 @@ def test_view_is_a_circle() -> None:
     assert (10, 18) in visible
     # Six down and six across is inside the square but 8.5 away, outside the circle.
     assert (16, 16) not in visible
+
+
+def test_gap_in_a_far_wall_shows_the_floor_behind_it() -> None:
+    # An open room with a wall six rows above the player and a gap in it two columns to the right.
+    # The straight line to the floor behind the gap passes through the gap alone.
+    grid = {(y, x): FLOOR for y in range(1, 9) for x in range(7)}
+    grid.update({(2, x): WALL for x in range(7) if x != 5})
+    visible = compute_fov(grid, (8, 3), RADIUS)
+    assert (1, 5) in visible
 
 
 def test_explored_keeps_tiles_seen_earlier() -> None:

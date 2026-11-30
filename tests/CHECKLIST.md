@@ -102,3 +102,16 @@ an 80 × 24 terminal.
 - [x] `r` after winning or dying starts a new game that is still in colour.
 - [x] `TERM=vt100 .venv/bin/python -m roguelike` starts with no crash and plays in plain text.
 - [x] `q` still quits and leaves the terminal intact, with and without `TERM=vt100`.
+
+## Step 9: Recursive shadowcasting
+
+Covered by tests: a wall blocks sight but is itself visible, the view is a circle of radius 8,
+explored tiles stay explored, and floor behind a gap in a far wall is seen (`tests/test_fov.py`).
+Everything below only shows on screen. Use `--seed 7`.
+
+- [ ] Standing in a room, all four of its walls are drawn with no missing cells, corners included.
+- [ ] Looking along a corridor, both of its walls are drawn unbroken as far as the view reaches.
+- [ ] Standing in a doorway, the room beyond opens up as a wedge that widens with distance.
+- [ ] Nothing behind a wall is drawn until the `@` has a clear line to it.
+- [ ] Stepping left and right past a doorway moves the lit wedge in the room beyond the other way.
+- [ ] Dream creatures still appear only in view, and still chase once seen.

@@ -1,5 +1,8 @@
 from roguelike.game import GameState, Grid, Pos, is_walkable
 
+type Transform = tuple[int, int, int, int]
+
+OCTANTS: tuple[Transform, ...]
 FOV_RADIUS = 8
 
 
@@ -56,3 +59,20 @@ def update_fov(state: GameState, radius: int) -> None:
     """Set state.visible from the player's position and add it to state.explored."""
     state.visible = compute_fov(state.grid, state.player.pos, radius)
     state.explored.update(state.visible)
+
+
+def to_grid(origin: Pos, transform: Transform, row: int, col: int) -> Pos:
+    """The grid cell for an octant's local (row, col)."""
+
+
+def scan_octant(
+    grid: Grid,
+    origin: Pos,
+    radius: int,
+    transform: Transform,
+    row: int,
+    start_slope: float,
+    end_slope: float,
+    visible: set[Pos],
+) -> None:
+    """Add the lit cells of one octant from row outwards to visible."""
