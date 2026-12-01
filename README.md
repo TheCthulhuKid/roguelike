@@ -8,32 +8,33 @@ I wrote it to learn how a roguelike fits together: map generation, field of view
 It is plain Python and `curses`, with no other dependencies.
 
 ```text
-                      #####       ####
-                      #...#       #..#
-                      #...#########..#####
-                      #............Q@........
-                      #...#########..#####
-      #####           ##.#...     .....
-      #...#         ####.#.###   ##..###
-      #...#         #............ ....
-      #...###########.##.#.###    #..##
-      #.......................     ..
-      #...###########.##.#.###    ####
-      #...#         #.......
-      #####         #.#######
+                      #####
+                      #...#
+                      #...###
+                      #..!..
+                      #.Q.#
+      #####            #@#
+      #...#         ####Q#.#####
+      #...#         #............
+      #...###########.##.#.#####
+      #.......................
+      #...###########.##.#.###
+      #...#         #........
+      #####         #.########
                     ...
                     ...
                     ...
                     ###
 
 
-HP: 3
+HP: 5 | Inventory: empty
 You hit the dream creature for 1 HP.
 The dream creature died!
 The dream creature hit you for 1 HP.
 ```
 
-That is `--seed 7`, forty turns in and not going well.
+That is `--seed 7`, twenty-three turns in: a healing potion two steps away, and a creature on each
+side of you.
 
 ## Running it
 
