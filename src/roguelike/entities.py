@@ -25,6 +25,9 @@ class Item:
     glyph: str
     name: str
 
+    def __str__(self) -> str:
+        return self.name
+
 
 @dataclass
 class Entity:
@@ -33,6 +36,9 @@ class Entity:
     name: str
     hp: int
     power: int
+
+    def __str__(self) -> str:
+        return self.name
 
 
 def make_player(pos: Pos) -> Entity:

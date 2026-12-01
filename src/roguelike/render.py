@@ -1,18 +1,26 @@
 import curses
 
-from roguelike.entities import ENEMY_GLYPH, PLAYER_GLYPH
+from roguelike.entities import ENEMY_GLYPH, PLAYER_GLYPH, POTION_GLYPH
 from roguelike.game import FLOOR, STAIRS, WALL, GameState, is_dead, is_won
 
 WIN_TEXT = "You found the stairs and escaped!"
 DEATH_TEXT = "The dream creatures got you."
 END_HINT = "Press r to play again or q to quit."
-GLYPH_PAIRS: dict[str, int] = {WALL: 1, FLOOR: 2, STAIRS: 3, PLAYER_GLYPH: 4, ENEMY_GLYPH: 5}
+GLYPH_PAIRS: dict[str, int] = {
+    WALL: 1,
+    FLOOR: 2,
+    STAIRS: 3,
+    PLAYER_GLYPH: 4,
+    ENEMY_GLYPH: 5,
+    POTION_GLYPH: 6,
+}
 PAIR_COLOURS: dict[int, int] = {
     1: curses.COLOR_YELLOW,
     2: curses.COLOR_CYAN,
     3: curses.COLOR_MAGENTA,
     4: curses.COLOR_GREEN,
     5: curses.COLOR_RED,
+    6: curses.COLOR_WHITE,
 }
 
 
@@ -47,13 +55,18 @@ def render(stdscr: curses.window, state: GameState) -> None:
 
 
 def draw_map(stdscr: curses.window, state: GameState) -> None:
-    """Draw the seen parts of the map (dimming those out of view), the enemies in view, and the
-    player."""
+    """Draw the seen parts of the map (dimming those out of view), the enemies in view, any potions,
+    and the player."""
     for pos, tile in state.grid.items():
         if pos in state.visible:
             stdscr.addch(*pos, tile, glyph_attr(tile))
         elif pos in state.explored:
             stdscr.addch(*pos, tile, glyph_attr(tile) | curses.A_DIM)
+    for item in state.items:
+        if item.pos in state.visible:
+            stdscr.addch(*item.pos, item.glyph, glyph_attr(item.glyph))
+        elif item.pos in state.explored:
+            stdscr.addch(*item.pos, item.glyph, glyph_attr(item.glyph) | curses.A_DIM)
     for enemy in state.enemies:
         if enemy.pos in state.visible:
             stdscr.addch(*enemy.pos, enemy.glyph, glyph_attr(enemy.glyph))
@@ -61,9 +74,10 @@ def draw_map(stdscr: curses.window, state: GameState) -> None:
 
 
 def draw_status(stdscr: curses.window, state: GameState) -> None:
-    """The HP line on the row under the map, then the message log, newest last."""
+    """The HP and inventory on the row under the map, then the message log, newest last."""
     status_row = max(y for y, _ in state.grid) + 1
-    stdscr.addstr(status_row, 0, f"HP: {state.player.hp}")
+    slot = state.inventory.name if state.inventory is not None else "empty"
+    stdscr.addstr(status_row, 0, f"HP: {state.player.hp} | Inventory: {slot}")
     for offset, message in enumerate(state.messages, start=1):
         stdscr.addstr(status_row + offset, 0, message)
 

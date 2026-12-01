@@ -189,7 +189,7 @@ def pick_up(state: GameState) -> None:
         return
     state.items.remove(item)
     state.inventory = item
-    state.messages.append(f"{state.player.name.capitalize()} picked up {item.name}!")
+    state.messages.append(f"{state.player.name.capitalize()} picked up {item}!")
 
 
 def drink(state: GameState) -> bool:

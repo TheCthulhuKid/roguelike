@@ -9,6 +9,7 @@ from roguelike.game import (
     MESSAGE_LINES,
     RIGHT,
     UP,
+    drink_turn,
     is_dead,
     is_won,
     new_game,
@@ -54,7 +55,9 @@ def run(stdscr: curses.window, rng: random.Random) -> None:
             if key == ord("r"):
                 state = new_game(rng, MAP_HEIGHT, MAP_WIDTH)
             continue
-        if key in MOVES:
+        if key == ord("e"):
+            drink_turn(state)
+        elif key in MOVES:
             take_turn(state, *MOVES[key])
 
 

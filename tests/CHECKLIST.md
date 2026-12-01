@@ -136,14 +136,14 @@ floor, healing stops at the maximum HP, drinking empties the slot, drinking at f
 the potion, and drinking lets the enemies act (`tests/test_items.py`). Everything below only
 shows on screen. Use `--seed 7`.
 
-- [ ] Potions show as `!` in their own colour, and two are on the map.
-- [ ] A potion seen earlier stays drawn dim once it is out of view.
-- [ ] A creature standing on a potion hides it.
-- [ ] Walking onto a potion removes the `!` and logs the pick-up.
-- [ ] The status line shows the potion in the slot, and an empty slot when there is none.
-- [ ] Walking onto a second potion with a full slot leaves the `!` there and logs why.
-- [ ] `e` drinks: the HP goes up, the slot empties and the log says so.
-- [ ] `e` with an empty slot logs that there is nothing to drink, and no creature moves.
-- [ ] `e` at full HP logs that there is no need to drink, and no creature moves.
-- [ ] After a restart with `r` the slot is empty.
-- [ ] The README lists the `e` key.
+- [x] Potions show as `!` in their own colour, and two are on the map.
+- [x] A potion seen earlier stays drawn dim once it is out of view.
+- [x] A creature standing on a potion hides it.
+- [x] Walking onto a potion removes the `!` and logs the pick-up.
+- [x] The status line shows the potion in the slot, and an empty slot when there is none.
+- [x] Walking onto a second potion with a full slot leaves the `!` there and logs why.
+- [x] `e` drinks: the HP goes up, the slot empties and the log says so.
+- [x] `e` with an empty slot logs that there is nothing to drink, and no creature moves.
+- [x] `e` at full HP logs that there is no need to drink, and no creature moves.
+- [x] After a restart with `r` the slot is empty.
+- [x] The README lists the `e` key.

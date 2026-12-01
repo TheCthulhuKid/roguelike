@@ -57,10 +57,15 @@ uv run roguelike --seed 7
 | -------------------- | ------------------------------------- |
 | Arrow keys or `wasd` | Move one tile                         |
 | Move into a creature | Attack it                             |
+| Move onto a potion   | Pick it up, if your hands are empty   |
+| `e`                  | Drink the potion you carry            |
 | `r`                  | Play again, once you have won or died |
 | `q`                  | Quit                                  |
 
-Only a move takes a turn. The creatures stand still while you think.
+Only a move or a drink takes a turn. The creatures stand still while you think.
+
+You can carry one potion at a time. Drinking it gives back 5 HP, up to your full 10. At full HP you
+keep the potion and no turn passes.
 
 ## What you are looking at
 
@@ -71,15 +76,17 @@ Only a move takes a turn. The creatures stand still while you think.
 | `#`   | Wall                                  |
 | `.`   | Floor                                 |
 | `>`   | The stairs. Step on them to win       |
+| `!`   | A healing potion. Gives back 5 HP     |
 
 You only see what is in your line of sight, up to 8 tiles away. Places you have been stay on the
-map, drawn dimmer, but a creature shows only while you can see it. A creature that has lost sight of
-you stops, so a corner and a head start can save you.
+map, drawn dimmer, and so do potions you have seen, but a creature shows only while you can see it.
+A creature that has lost sight of you stops, so a corner and a head start can save you.
 
 On a terminal with colour, each glyph has its own: yellow walls, cyan floor, magenta stairs, a
-green `@` and red creatures. Without colour the game plays the same in plain text.
+green `@`, red creatures and white potions. Without colour the game plays the same in plain text.
 
-The line under the map is your HP, and the three lines below it are the latest events.
+The line under the map is your HP and what you carry, and the three lines below it are the latest
+events.
 
 ## Tests
 
