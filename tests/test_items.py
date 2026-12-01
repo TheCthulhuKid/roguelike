@@ -46,12 +46,21 @@ def test_healing_stops_at_the_maximum_hp() -> None:
 
 def test_drinking_empties_the_slot() -> None:
     state = make_state([], inventory=potion((1, 1)))
+    state.player.hp = 1
     drink(state)
     assert state.inventory is None
 
 
+def test_drinking_at_full_health_keeps_the_potion() -> None:
+    held = potion((1, 1))
+    state = make_state([], inventory=held)
+    drink(state)
+    assert state.inventory is held
+
+
 def test_drinking_lets_the_enemies_act() -> None:
     state = make_state([], inventory=potion((1, 1)))
+    state.player.hp = 1
     enemy = Entity(pos=(1, 4), glyph="Q", name="the dream creature", hp=3, power=1)
     state.enemies.append(enemy)
     drink_turn(state)
