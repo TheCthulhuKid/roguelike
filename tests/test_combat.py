@@ -2,6 +2,7 @@ from roguelike.entities import Entity, make_player
 from roguelike.game import (
     FLOOR,
     STAIRS,
+    UP,
     GameState,
     Pos,
     attack,
@@ -42,6 +43,15 @@ def test_enemy_next_to_the_player_attacks() -> None:
     state = make_state([enemy])
     hp_before = state.player.hp
     enemies_act(state)
+    assert state.player.hp == hp_before - enemy.power
+
+
+def test_walking_into_a_wall_takes_the_turn() -> None:
+    enemy = creature((1, 2))
+    state = make_state([enemy])
+    hp_before = state.player.hp
+    # Everything off the corridor is wall, so up from (1, 1) is blocked.
+    take_turn(state, *UP)
     assert state.player.hp == hp_before - enemy.power
 
 
