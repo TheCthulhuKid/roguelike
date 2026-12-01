@@ -13,6 +13,17 @@ PLAYER_GLYPH = "@"
 PLAYER_NAME = "you"
 PLAYER_HP = 10
 PLAYER_POWER = 1
+POTION_GLYPH = "!"
+POTION_NAME = "a healing potion"
+POTION_COUNT = 2
+POTION_HEAL = 5
+
+
+@dataclass
+class Item:
+    pos: Pos
+    glyph: str
+    name: str
 
 
 @dataclass
@@ -29,13 +40,24 @@ def make_player(pos: Pos) -> Entity:
     return Entity(pos=pos, glyph=PLAYER_GLYPH, name=PLAYER_NAME, hp=PLAYER_HP, power=PLAYER_POWER)
 
 
-def spawn_enemies(rng: random.Random, grid: Grid, rooms: list[Rect], count: int) -> list[Entity]:
-    """count enemies on distinct FLOOR cells inside rooms other than the first."""
+def spawn_cells(rng: random.Random, grid: Grid, rooms: list[Rect], count: int) -> list[Pos]:
+    """Return cell positions where something can be spawned."""
     candidates: list[Pos] = [
         cell for room in rooms[1:] for cell in room.interior() if grid[cell] == FLOOR
     ]
-    chosen = rng.sample(candidates, count)
+    return rng.sample(candidates, count)
+
+
+def spawn_enemies(rng: random.Random, grid: Grid, rooms: list[Rect], count: int) -> list[Entity]:
+    """count enemies on distinct FLOOR cells inside rooms other than the first."""
+    chosen = spawn_cells(rng, grid, rooms, count)
     return [
         Entity(pos=pos, glyph=ENEMY_GLYPH, name=ENEMY_NAME, hp=ENEMY_HP, power=ENEMY_POWER)
         for pos in chosen
     ]
+
+
+def spawn_potions(rng: random.Random, grid: Grid, rooms: list[Rect], count: int) -> list[Item]:
+    """Spawn potions at random FLOOR cells, other than the first room."""
+    chosen = spawn_cells(rng, grid, rooms, count)
+    return [Item(pos=pos, glyph=POTION_GLYPH, name=POTION_NAME) for pos in chosen]

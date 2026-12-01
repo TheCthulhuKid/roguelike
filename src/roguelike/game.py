@@ -3,7 +3,17 @@ import random
 from collections import deque
 from dataclasses import dataclass, field
 
-lazy from roguelike.entities import ENEMY_COUNT, Entity, make_player, spawn_enemies
+lazy from roguelike.entities import (
+    ENEMY_COUNT,
+    PLAYER_HP,
+    POTION_COUNT,
+    POTION_HEAL,
+    Entity,
+    Item,
+    make_player,
+    spawn_enemies,
+    spawn_potions,
+)
 lazy from roguelike.fov import FOV_RADIUS, update_fov
 lazy from roguelike.mapgen import generate_dungeon
 
@@ -29,6 +39,8 @@ class GameState:
     visible: set[Pos] = field(default_factory=set)
     explored: set[Pos] = field(default_factory=set)
     messages: deque[str] = field(default_factory=lambda: deque(maxlen=MESSAGE_LINES))
+    items: list[Item] = field(default_factory=list)
+    inventory: Item | None = None
 
 
 def attack(state: GameState, attacker: Entity, defender: Entity) -> None:
@@ -60,10 +72,13 @@ def is_dead(state: GameState) -> bool:
 
 
 def new_game(rng: random.Random, height: int, width: int) -> GameState:
-    """A fresh dungeon, player and enemies; used at start-up and on restart."""
+    """A fresh dungeon, player enemies, and items; used at start-up and on restart."""
     grid, rooms = generate_dungeon(rng, height, width)
     enemies = spawn_enemies(rng, grid, rooms, ENEMY_COUNT)
-    state = GameState(grid=grid, player=make_player(rooms[0].center()), enemies=enemies)
+    items = spawn_potions(rng, grid, rooms, POTION_COUNT)
+    state = GameState(
+        grid=grid, player=make_player(rooms[0].center()), enemies=enemies, items=items
+    )
     update_fov(state, FOV_RADIUS)
     return state
 
@@ -90,6 +105,7 @@ def move_player(state: GameState, dy: int, dx: int) -> None:
         return
     if not is_blocked(state, new_pos):
         state.player.pos = new_pos
+        pick_up(state)
 
 
 def manhattan(a: Pos, b: Pos) -> int:
@@ -153,9 +169,52 @@ def enemies_act(state: GameState) -> None:
 
 
 def take_turn(state: GameState, dy: int, dx: int) -> None:
-    """The player moves, the view updates, then the enemies act."""
+    """The player moves and completes the turn."""
     move_player(state, dy, dx)
+    end_turn(state)
+
+
+def item_at(state: GameState, pos: Pos) -> Item | None:
+    """Return the item, if available, at the given position."""
+    return next((item for item in state.items if item.pos == pos), None)
+
+
+def pick_up(state: GameState) -> None:
+    """Pick up an item if there is space in the inventory."""
+    item = item_at(state, state.player.pos)
+    if item is None:
+        return
+    if state.inventory is not None:
+        state.messages.append("Your hands are full.")
+        return
+    state.items.remove(item)
+    state.inventory = item
+    state.messages.append(f"{state.player.name.capitalize()} picked up {item.name}!")
+
+
+def drink(state: GameState) -> bool:
+    """Return `True` if a potion is in the inventory and can be drunk. If so the player heals."""
+    if state.inventory is None:
+        state.messages.append("Nothing to drink.")
+        return False
+    if state.player.hp == PLAYER_HP:
+        state.messages.append("You are at full health, no need to drink.")
+        return False
+    state.player.hp = min(POTION_HEAL + state.player.hp, PLAYER_HP)
+    state.messages.append("You drank the healing potion.")
+    state.inventory = None
+    return True
+
+
+def end_turn(state: GameState) -> None:
+    """The view updates, then the enemies act."""
     update_fov(state, FOV_RADIUS)
     if is_won(state):
         return
     enemies_act(state)
+
+
+def drink_turn(state: GameState) -> None:
+    """Drink if possible. If so then end turn."""
+    if drink(state):
+        end_turn(state)
