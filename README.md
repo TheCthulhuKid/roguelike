@@ -63,7 +63,8 @@ uv run roguelike --seed 7
 | `r`                  | Play again, once you have won or died |
 | `q`                  | Quit                                  |
 
-Only a move or a drink takes a turn. The creatures stand still while you think.
+Only a move or a drink takes a turn. Walking into a wall counts as a move, so it uses the turn too.
+The creatures stand still while you think.
 
 You can carry one potion at a time. Drinking it gives back 5 HP, up to your full 10. At full HP you
 keep the potion and no turn passes.
