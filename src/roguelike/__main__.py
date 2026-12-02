@@ -9,10 +9,12 @@ from roguelike.game import (
     MESSAGE_LINES,
     RIGHT,
     UP,
+    descend,
     drink_turn,
     is_dead,
     is_won,
     new_game,
+    on_stairs,
     take_turn,
 )
 from roguelike.render import init_colours, render
@@ -59,6 +61,8 @@ def run(stdscr: curses.window, rng: random.Random) -> None:
             drink_turn(state)
         elif key in MOVES:
             take_turn(state, *MOVES[key])
+            if on_stairs(state) and not is_won(state):
+                state = descend(state, rng, MAP_HEIGHT, MAP_WIDTH)
 
 
 def main() -> None:

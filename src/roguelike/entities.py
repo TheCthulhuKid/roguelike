@@ -6,7 +6,6 @@ from roguelike.mapgen import Rect
 
 ENEMY_GLYPH = "Q"
 ENEMY_NAME = "the dream creature"
-ENEMY_COUNT = 5
 ENEMY_HP = 3
 ENEMY_POWER = 1
 PLAYER_GLYPH = "@"
@@ -15,8 +14,18 @@ PLAYER_HP = 10
 PLAYER_POWER = 1
 POTION_GLYPH = "!"
 POTION_NAME = "a healing potion"
-POTION_COUNT = 2
 POTION_HEAL = 5
+
+
+@dataclass(frozen=True)
+class Floor:
+    enemy_count: int
+    potion_count: int
+
+FLOORS: tuple[Floor, ...] = (
+    Floor(enemy_count=5, potion_count=2),
+    Floor(enemy_count=8, potion_count=3)
+)
 
 
 @dataclass

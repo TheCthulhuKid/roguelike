@@ -1,4 +1,4 @@
-from roguelike.entities import Entity, make_player
+from roguelike.entities import FLOORS, Entity, make_player
 from roguelike.game import (
     FLOOR,
     STAIRS,
@@ -73,6 +73,7 @@ def test_attack_is_logged() -> None:
 
 def test_reaching_the_stairs_wins() -> None:
     state = make_state([])
+    state.depth = len(FLOORS)
     state.grid[(1, 2)] = STAIRS
     assert not is_won(state)
     move_player(state, 0, 1)

@@ -4,9 +4,8 @@ from collections import deque
 from dataclasses import dataclass, field
 
 lazy from roguelike.entities import (
-    ENEMY_COUNT,
+    FLOORS,
     PLAYER_HP,
-    POTION_COUNT,
     POTION_HEAL,
     Entity,
     Item,
@@ -41,6 +40,46 @@ class GameState:
     messages: deque[str] = field(default_factory=lambda: deque(maxlen=MESSAGE_LINES))
     items: list[Item] = field(default_factory=list)
     inventory: Item | None = None
+    depth: int = 1
+
+
+def new_game(rng: random.Random, height: int, width: int) -> GameState:
+    """A fresh dungeon setting the depth to 1; used at start-up and on restart."""
+    return build_floor(rng, height, width, depth=1)
+
+
+def build_floor(rng: random.Random, height: int, width: int, depth: int) -> GameState:
+    """Build the floor at the given depth with player, enemies and items."""
+    if not 0 < depth <= len(FLOORS):
+        raise ValueError(f"The given depth ({depth}) does not exist")
+    grid, rooms = generate_dungeon(rng, height, width)
+    floor = FLOORS[depth - 1]
+    enemies = spawn_enemies(rng, grid, rooms, floor.enemy_count)
+    items = spawn_potions(rng, grid, rooms, floor.potion_count)
+    state = GameState(
+        grid=grid,
+        player=make_player(rooms[0].center()),
+        enemies=enemies,
+        items=items,
+        depth=depth,
+    )
+    update_fov(state, FOV_RADIUS)
+    return state
+
+
+def descend(state: GameState, rng: random.Random, height: int, width: int) -> GameState:
+    """The player, inventory and log are carried to the next level of the dungeon."""
+    below = build_floor(rng, height, width, depth=state.depth + 1)
+    state.player.pos = below.player.pos
+    below.player = state.player
+    below.inventory = state.inventory
+    below.messages = state.messages
+    return below
+
+
+def on_stairs(state: GameState) -> bool:
+    """True while the player stands on the stairs."""
+    return state.grid.get(state.player.pos) == STAIRS
 
 
 def attack(state: GameState, attacker: Entity, defender: Entity) -> None:
@@ -62,25 +101,13 @@ def enemy_at(state: GameState, pos: Pos) -> Entity | None:
 
 
 def is_won(state: GameState) -> bool:
-    """True once the player stands on the stairs."""
-    return state.grid.get(state.player.pos) == STAIRS
+    """True once the player stands on the stairs on the final level."""
+    return on_stairs(state) and state.depth == len(FLOORS)
 
 
 def is_dead(state: GameState) -> bool:
     """True once the player's HP is 0 or less."""
     return state.player.hp <= 0
-
-
-def new_game(rng: random.Random, height: int, width: int) -> GameState:
-    """A fresh dungeon, player enemies, and items; used at start-up and on restart."""
-    grid, rooms = generate_dungeon(rng, height, width)
-    enemies = spawn_enemies(rng, grid, rooms, ENEMY_COUNT)
-    items = spawn_potions(rng, grid, rooms, POTION_COUNT)
-    state = GameState(
-        grid=grid, player=make_player(rooms[0].center()), enemies=enemies, items=items
-    )
-    update_fov(state, FOV_RADIUS)
-    return state
 
 
 def is_walkable(grid: Grid, pos: Pos) -> bool:
@@ -193,7 +220,7 @@ def pick_up(state: GameState) -> None:
 
 
 def drink(state: GameState) -> bool:
-    """Return `True` if a potion is in the inventory and is drunk. The player heals up to the max."""
+    """Return `True` if a potion is in the inventory and drunk. The player heals up to the max."""
     if state.inventory is None:
         state.messages.append("Nothing to drink.")
         return False
@@ -209,9 +236,9 @@ def drink(state: GameState) -> bool:
 
 
 def end_turn(state: GameState) -> None:
-    """The view updates, then the enemies act."""
+    """The view updates, enemies act if the player is not on the stairs."""
     update_fov(state, FOV_RADIUS)
-    if is_won(state):
+    if on_stairs(state):
         return
     enemies_act(state)
 

@@ -147,3 +147,21 @@ shows on screen. Use `--seed 7`.
 - [x] `e` at full HP logs that there is no need to drink, and no creature moves.
 - [x] After a restart with `r` the slot is empty.
 - [x] The README lists the `e` key.
+
+## Step 12: A second, harder floor
+
+Covered by tests: going down keeps the HP and the carried potion, going down increases the depth,
+floor 2 has more enemies than floor 1, stairs above the last floor do not win, and the last
+floor's stairs win (`tests/test_floors.py`, `tests/test_combat.py`). Everything below only shows
+on screen. Use `--seed 7`.
+
+- [x] The status line shows the depth, and it reads 1 at the start.
+- [x] Stepping onto `>` on floor 1 shows a new map with the `@` in a room, and the depth reads 2.
+- [x] The messages from floor 1 are still in the log straight after going down.
+- [x] No creature hits the `@` in the turn it steps onto the stairs.
+- [x] Floor 2 has eight creatures and three potions.
+- [x] Stepping onto `>` on floor 2 shows the win screen.
+- [x] Dying on floor 2 shows the death screen, and `r` starts again on floor 1 with 10 HP and an
+      empty slot.
+- [x] `--seed 7` gives the same floor 1 as before this step, and the same floor 2 on every run.
+- [x] The README and the project overview in `AGENTS.md` no longer say "one floor".

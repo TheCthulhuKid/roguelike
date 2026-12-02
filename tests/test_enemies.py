@@ -1,6 +1,6 @@
 import random
 
-from roguelike.entities import ENEMY_COUNT, Entity, make_player, spawn_enemies
+from roguelike.entities import FLOORS, Entity, make_player, spawn_enemies
 from roguelike.game import FLOOR, WALL, GameState, Grid, Pos, enemies_act
 from roguelike.mapgen import generate_dungeon
 
@@ -79,8 +79,9 @@ def test_enemies_spawn_inside_rooms_other_than_the_first() -> None:
     for seed in range(50):
         rng = random.Random(seed)
         grid, rooms = generate_dungeon(rng, 20, 78)
-        enemies = spawn_enemies(rng, grid, rooms, ENEMY_COUNT)
-        assert len({enemy.pos for enemy in enemies}) == ENEMY_COUNT, f"seed {seed}"
+        count = FLOORS[0].enemy_count
+        enemies = spawn_enemies(rng, grid, rooms, count)
+        assert len({enemy.pos for enemy in enemies}) == count, f"seed {seed}"
         for enemy in enemies:
             y, x = enemy.pos
             assert grid[enemy.pos] == FLOOR, f"seed {seed}: enemy on {grid[enemy.pos]!r}"

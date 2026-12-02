@@ -74,10 +74,11 @@ def draw_map(stdscr: curses.window, state: GameState) -> None:
 
 
 def draw_status(stdscr: curses.window, state: GameState) -> None:
-    """The HP and inventory on the row under the map, then the message log, newest last."""
+    """The floor, HP and inventory on the row under the map, then the message log, newest last."""
     status_row = max(y for y, _ in state.grid) + 1
     slot = state.inventory.name if state.inventory is not None else "empty"
-    stdscr.addstr(status_row, 0, f"HP: {state.player.hp} | Inventory: {slot}")
+    status = f"Floor: {state.depth} | HP: {state.player.hp} | Inventory: {slot}"
+    stdscr.addstr(status_row, 0, status)
     for offset, message in enumerate(state.messages, start=1):
         stdscr.addstr(status_row + offset, 0, message)
 
