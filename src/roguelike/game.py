@@ -193,15 +193,17 @@ def pick_up(state: GameState) -> None:
 
 
 def drink(state: GameState) -> bool:
-    """Return `True` if a potion is in the inventory and can be drunk. If so the player heals."""
+    """Return `True` if a potion is in the inventory and is drunk. The player heals up to the max."""
     if state.inventory is None:
         state.messages.append("Nothing to drink.")
         return False
     if state.player.hp == PLAYER_HP:
         state.messages.append("You are at full health, no need to drink.")
         return False
-    state.player.hp = min(POTION_HEAL + state.player.hp, PLAYER_HP)
-    state.messages.append("You drank the healing potion.")
+    hp_before = state.player.hp
+    state.player.hp = min(POTION_HEAL + hp_before, PLAYER_HP)
+    gained = state.player.hp - hp_before
+    state.messages.append(f"You drank the healing potion and gained {gained} HP.")
     state.inventory = None
     return True
 

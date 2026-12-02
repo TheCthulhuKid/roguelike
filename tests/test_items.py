@@ -65,3 +65,10 @@ def test_drinking_lets_the_enemies_act() -> None:
     state.enemies.append(enemy)
     drink_turn(state)
     assert enemy.pos == (1, 3)
+
+
+def test_drinking_logs_the_hp_gained() -> None:
+    state = make_state([], inventory=potion((1, 1)))
+    state.player.hp = PLAYER_HP - 2
+    drink(state)
+    assert "2 HP" in state.messages[-1]
