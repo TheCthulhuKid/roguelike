@@ -54,7 +54,7 @@ def build_floor(rng: random.Random, height: int, width: int, depth: int) -> Game
         raise ValueError(f"The given depth ({depth}) does not exist")
     grid, rooms = generate_dungeon(rng, height, width)
     floor = FLOORS[depth - 1]
-    enemies = spawn_enemies(rng, grid, rooms, floor.enemy_count)
+    enemies = spawn_enemies(rng, grid, rooms, floor)
     items = spawn_potions(rng, grid, rooms, floor.potion_count)
     state = GameState(
         grid=grid,

@@ -29,9 +29,9 @@ It is plain Python and `curses`, with no other dependencies.
 
 
 Floor: 1 | HP: 5 | Inventory: empty
-You hit the dream creature for 1 HP.
-The dream creature died!
-The dream creature hit you for 1 HP.
+You hit a dream creature for 1 HP.
+A dream creature died!
+A dream creature hit you for 1 HP.
 ```
 
 That is `--seed 7`, twenty-three turns in on the first floor: a healing potion two steps away, and
@@ -73,12 +73,13 @@ keep the potion and no turn passes.
 ## The two floors
 
 Stepping onto the stairs of the first floor takes you down to a new map. Your HP and the potion you
-carry come with you; nothing is healed on the way. The second floor is harder:
+carry come with you; nothing is healed on the way. The second floor is harder, because the dream
+lords live there:
 
-| Floor | Dream creatures | Healing potions |
-| ----- | --------------- | --------------- |
-| 1     | 5               | 2               |
-| 2     | 8               | 3               |
+| Floor | Dream creatures | Dream lords | Healing potions |
+| ----- | --------------- | ----------- | --------------- |
+| 1     | 5               | 0           | 2               |
+| 2     | 5               | 3           | 3               |
 
 There is no way back up. The stairs of the second floor are the way out, and stepping onto them
 wins the game. Playing again with `r` always starts on the first floor, with full HP and empty
@@ -90,6 +91,7 @@ hands.
 | ----- | ------------------------------------- |
 | `@`   | You. 10 HP, and you hit for 1         |
 | `Q`   | A dream creature. 3 HP, hits for 1    |
+| `S`   | A dream lord. 5 HP, hits for 2        |
 | `#`   | Wall                                  |
 | `.`   | Floor                                 |
 | `>`   | The stairs: down on floor 1, out on 2 |
@@ -100,7 +102,8 @@ map, drawn dimmer, and so do potions you have seen, but a creature shows only wh
 A creature that has lost sight of you stops, so a corner and a head start can save you.
 
 On a terminal with colour, each glyph has its own: yellow walls, cyan floor, magenta stairs, a
-green `@`, red creatures and white potions. Without colour the game plays the same in plain text.
+green `@`, red dream creatures, blue dream lords and white potions. Without colour the game plays
+the same in plain text.
 
 The line under the map is the floor you are on, your HP and what you carry, and the three lines
 below it are the latest events.

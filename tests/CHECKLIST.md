@@ -165,3 +165,17 @@ on screen. Use `--seed 7`.
       empty slot.
 - [x] `--seed 7` gives the same floor 1 as before this step, and the same floor 2 on every run.
 - [x] The README and the project overview in `AGENTS.md` no longer say "one floor".
+
+## Step 13: Different enemies
+
+Covered by tests: each type spawns with its own HP and power, floor 1 holds only dream creatures,
+and floor 2 holds at least one dream lord (`tests/test_enemies.py`). Everything below only shows
+on screen. Use `--seed 7`.
+
+- [x] Floor 1 shows only `Q`, and `--seed 7` gives the same floor 1 as before this step.
+- [x] Floor 2 shows at least one `S`, in a colour of its own.
+- [x] A dream lord takes more hits to kill than a dream creature, and its hits take more HP.
+- [x] The log names the right kind of enemy for each hit and each death, and the sentences read well.
+- [x] The death screen text fits whichever kind of enemy made the kill.
+- [x] The README mentions both kinds of enemy.
+- [x] Done when: I have met both types in one run.

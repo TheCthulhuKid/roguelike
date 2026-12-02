@@ -1,6 +1,6 @@
 import curses
 
-from roguelike.entities import ENEMY_GLYPH, PLAYER_GLYPH, POTION_GLYPH
+from roguelike.entities import DREAM_CREATURE, DREAM_LORD, PLAYER_GLYPH, POTION_GLYPH
 from roguelike.game import FLOOR, STAIRS, WALL, GameState, is_dead, is_won
 
 WIN_TEXT = "You found the stairs and escaped!"
@@ -11,8 +11,9 @@ GLYPH_PAIRS: dict[str, int] = {
     FLOOR: 2,
     STAIRS: 3,
     PLAYER_GLYPH: 4,
-    ENEMY_GLYPH: 5,
+    DREAM_CREATURE.glyph: 5,
     POTION_GLYPH: 6,
+    DREAM_LORD.glyph: 7,
 }
 PAIR_COLOURS: dict[int, int] = {
     1: curses.COLOR_YELLOW,
@@ -21,6 +22,7 @@ PAIR_COLOURS: dict[int, int] = {
     4: curses.COLOR_GREEN,
     5: curses.COLOR_RED,
     6: curses.COLOR_WHITE,
+    7: curses.COLOR_BLUE,
 }
 
 

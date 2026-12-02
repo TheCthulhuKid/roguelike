@@ -1,6 +1,14 @@
 import random
 
-from roguelike.entities import FLOORS, Entity, make_player, spawn_enemies
+from roguelike.entities import (
+    DREAM_CREATURE,
+    DREAM_LORD,
+    FLOORS,
+    Entity,
+    Floor,
+    make_player,
+    spawn_enemies,
+)
 from roguelike.game import FLOOR, WALL, GameState, Grid, Pos, enemies_act
 from roguelike.mapgen import generate_dungeon
 
@@ -80,9 +88,30 @@ def test_enemies_spawn_inside_rooms_other_than_the_first() -> None:
         rng = random.Random(seed)
         grid, rooms = generate_dungeon(rng, 20, 78)
         count = FLOORS[0].enemy_count
-        enemies = spawn_enemies(rng, grid, rooms, count)
+        enemies = spawn_enemies(rng, grid, rooms, FLOORS[0])
         assert len({enemy.pos for enemy in enemies}) == count, f"seed {seed}"
         for enemy in enemies:
             y, x = enemy.pos
             assert grid[enemy.pos] == FLOOR, f"seed {seed}: enemy on {grid[enemy.pos]!r}"
             assert any(r.y < y < r.bottom and r.x < x < r.right for r in rooms[1:])
+
+
+def spawn_on(floor: Floor) -> list[Entity]:
+    """The enemies of floor, spawned on the seed 7 map."""
+    rng = random.Random(7)
+    grid, rooms = generate_dungeon(rng, 20, 78)
+    return spawn_enemies(rng, grid, rooms, floor)
+
+
+def test_each_enemy_type_spawns_with_its_own_hp_and_power() -> None:
+    one_of_each = Floor(enemies=((DREAM_CREATURE, 1), (DREAM_LORD, 1)), potion_count=0)
+    spawned = {(enemy.glyph, enemy.hp, enemy.power) for enemy in spawn_on(one_of_each)}
+    assert spawned == {(kind.glyph, kind.hp, kind.power) for kind in (DREAM_CREATURE, DREAM_LORD)}
+
+
+def test_floor_1_holds_only_dream_creatures() -> None:
+    assert {enemy.glyph for enemy in spawn_on(FLOORS[0])} == {DREAM_CREATURE.glyph}
+
+
+def test_floor_2_holds_at_least_one_dream_lord() -> None:
+    assert DREAM_LORD.glyph in {enemy.glyph for enemy in spawn_on(FLOORS[1])}
