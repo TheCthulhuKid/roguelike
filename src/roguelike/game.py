@@ -4,6 +4,7 @@ from collections import deque
 from dataclasses import dataclass, field
 
 lazy from roguelike.entities import (
+    DREAM_KING,
     FLOORS,
     PLAYER_HP,
     POTION_GLYPH,
@@ -34,7 +35,6 @@ LEFT = (0, -1)
 RIGHT = (0, 1)
 DIRECTIONS = (UP, DOWN, LEFT, RIGHT)
 MESSAGE_LINES = 3
-STAIR_SEALED_TEXT = "You must first defeat the dream king before you can escape."
 
 
 @dataclass
@@ -153,7 +153,7 @@ def move_player(state: GameState, dy: int, dx: int) -> None:
         state.player.pos = new_pos
         pick_up(state)
         if on_stairs(state) and not stairs_open(state):
-            state.messages.append(STAIR_SEALED_TEXT)
+            state.messages.append(f"You must first defeat {DREAM_KING.name} before you can escape.")
 
 
 def manhattan(a: Pos, b: Pos) -> int:

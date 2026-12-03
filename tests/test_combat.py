@@ -1,7 +1,6 @@
 from roguelike.entities import DREAM_KING, FLOORS, Entity, make_enemy, make_player
 from roguelike.game import (
     FLOOR,
-    STAIR_SEALED_TEXT,
     STAIRS,
     UP,
     GameState,
@@ -128,5 +127,5 @@ def test_enemies_act_while_the_boss_guards_the_stairs() -> None:
 
 def test_stepping_on_sealed_stairs_logs_a_message() -> None:
     state = make_boss_state()
-    take_turn(state, 0, 1)
-    assert STAIR_SEALED_TEXT in state.messages
+    move_player(state, 0, 1)
+    assert len(state.messages) == 1

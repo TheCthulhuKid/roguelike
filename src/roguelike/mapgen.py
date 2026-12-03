@@ -93,27 +93,18 @@ def generate_dungeon(rng: random.Random, height: int, width: int) -> tuple[Grid,
 
 def flood_fill(grid: Grid, start: Pos) -> set[Pos]:
     """Return every position reachable from start by walking up, down, left and right."""
-    visited = {start}
-    to_visit = deque([start])
-
-    while to_visit:
-        y, x = to_visit.popleft()
-        for dy, dx in DIRECTIONS:
-            neighbour = (y + dy, x + dx)
-            if neighbour not in visited and is_walkable(grid, neighbour):
-                visited.add(neighbour)
-                to_visit.append(neighbour)
-    return visited
+    return set(cells_within(grid, start, steps=None))
 
 
-def cells_within(grid: Grid, start: Pos, steps: int) -> list[Pos]:
-    """Return every position within `steps` steps' walk of start, start included, nearest first."""
+def cells_within(grid: Grid, start: Pos, steps: int | None) -> list[Pos]:
+    """Return every position within `steps` steps' walk of start, start included, nearest first.
+    If `steps` is `None` then it returns every position."""
     distance = {start: 0}
     to_visit = deque([start])
 
     while to_visit:
         y, x = to_visit.popleft()
-        if distance[(y, x)] == steps:
+        if distance[(y, x)] == steps:  # Never hits if steps is None
             continue
         for dy, dx in DIRECTIONS:
             neighbour = (y + dy, x + dx)

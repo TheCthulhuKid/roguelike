@@ -10,7 +10,7 @@ from roguelike.entities import (
 )
 from roguelike.game import FLOOR, STAIRS, WALL, GameState, is_dead, is_won
 
-WIN_TEXT = "You defeated the dream king, found the stairs and escaped!"
+WIN_TEXT = f"You defeated {DREAM_KING.name}, found the stairs and escaped!"
 DEATH_TEXT = "The dream creatures got you."
 END_HINT = "Press r to play again or q to quit."
 GLYPH_PAIRS: dict[str, int] = {
