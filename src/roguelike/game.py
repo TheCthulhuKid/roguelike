@@ -6,12 +6,17 @@ from dataclasses import dataclass, field
 lazy from roguelike.entities import (
     FLOORS,
     PLAYER_HP,
+    POTION_GLYPH,
     POTION_HEAL,
+    POTION_NAME,
+    POWERUP_GLYPH,
+    POWERUP_NAME,
+    POWERUP_POWER,
     Entity,
     Item,
     make_player,
     spawn_enemies,
-    spawn_potions,
+    spawn_items,
 )
 lazy from roguelike.fov import FOV_RADIUS, update_fov
 lazy from roguelike.mapgen import generate_dungeon
@@ -55,7 +60,10 @@ def build_floor(rng: random.Random, height: int, width: int, depth: int) -> Game
     grid, rooms = generate_dungeon(rng, height, width)
     floor = FLOORS[depth - 1]
     enemies = spawn_enemies(rng, grid, rooms, floor)
-    items = spawn_potions(rng, grid, rooms, floor.potion_count)
+    items = spawn_items(rng, grid, rooms, floor.potion_count, name=POTION_NAME, glyph=POTION_GLYPH)
+    items.extend(
+        spawn_items(rng, grid, rooms, floor.powerup_count, name=POWERUP_NAME, glyph=POWERUP_GLYPH)
+    )
     state = GameState(
         grid=grid,
         player=make_player(rooms[0].center()),
@@ -211,6 +219,9 @@ def pick_up(state: GameState) -> None:
     item = item_at(state, state.player.pos)
     if item is None:
         return
+    if item.glyph == POWERUP_GLYPH:
+        apply_powerup(state, item)
+        return
     if state.inventory is not None:
         state.messages.append("Your hands are full.")
         return
@@ -233,6 +244,13 @@ def drink(state: GameState) -> bool:
     state.messages.append(f"You drank the healing potion and gained {gained} HP.")
     state.inventory = None
     return True
+
+
+def apply_powerup(state: GameState, item: Item) -> None:
+    """Apply the power up to the player's power increasing it by the powerup value."""
+    state.player.power += POWERUP_POWER
+    state.messages.append(f"You found {item.name} and gained {POWERUP_POWER} power!")
+    state.items.remove(item)
 
 
 def end_turn(state: GameState) -> None:

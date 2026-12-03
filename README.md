@@ -9,33 +9,32 @@ I wrote it to learn how a roguelike fits together: map generation, field of view
 It is plain Python and `curses`, with no other dependencies.
 
 ```text
-                      #####
-                      #...#
-                      #...###
-                      #..!..
-                      #.Q.#
-      #####            #@#
-      #...#         ####Q#.#####
-      #...#         #............
-      #...###########.##.#.#####
-      #.......................
-      #...###########.##.#.###
-      #...#         #........
-      #####         #.########
-                    ...
-                    ...
-                    ...
-                    ###
-
-
-Floor: 1 | HP: 5 | Inventory: empty
-You hit a dream creature for 1 HP.
+                                                      ...#######
+                                                     ^...S...@.#######
+                                                      ........S.......#
+                                                      ................#
+                                                      ...####..#######
+                                                       .    ##.######
+                                                #########    #......#
+                                                ........######....!.#
+                                               ...................###
+                                                ....###.#########.#
+                                                      #.#        .#
+                                                      #.#         #
+                                                      #.#     #
+                                                #.#####.####..#
+                                                #...............
+                                                ###........####
+                                                  ##########
+Floor: 2 | HP: 10 | Power: 1 | Inventory: a healing potion
 A dream creature died!
-A dream creature hit you for 1 HP.
+You drank the healing potion and gained 5 HP.
+You picked up a healing potion!
 ```
 
-That is `--seed 7`, twenty-three turns in on the first floor: a healing potion two steps away, and
-a creature on each side of you.
+That is `--seed 7`, 108 turns in and 26 turns into the second floor: the dream shard `^` at the far
+end of the room, two dream lords between you and it, a potion in your hands and another one seen
+in the room below.
 
 ## Running it
 
@@ -60,6 +59,7 @@ uv run roguelike --seed 7
 | Arrow keys or `wasd` | Move one tile                         |
 | Move into a creature | Attack it                             |
 | Move onto a potion   | Pick it up, if your hands are empty   |
+| Move onto a shard    | Take its power, whatever you carry    |
 | `e`                  | Drink the potion you carry            |
 | `r`                  | Play again, once you have won or died |
 | `q`                  | Quit                                  |
@@ -76,37 +76,42 @@ Stepping onto the stairs of the first floor takes you down to a new map. Your HP
 carry come with you; nothing is healed on the way. The second floor is harder, because the dream
 lords live there:
 
-| Floor | Dream creatures | Dream lords | Healing potions |
-| ----- | --------------- | ----------- | --------------- |
-| 1     | 5               | 0           | 2               |
-| 2     | 5               | 3           | 3               |
+| Floor | Dream creatures | Dream lords | Healing potions | Dream shards |
+| ----- | --------------- | ----------- | --------------- | ------------ |
+| 1     | 5               | 0           | 2               | 0            |
+| 2     | 5               | 3           | 3               | 1            |
+
+The dream shard is worth finding. Walking onto it raises your power from 1 to 2 for the rest of
+the run, so every hit you land takes 2 HP. It does not use your hands, so a potion you carry stays
+where it is.
 
 There is no way back up. The stairs of the second floor are the way out, and stepping onto them
-wins the game. Playing again with `r` always starts on the first floor, with full HP and empty
-hands.
+wins the game. Playing again with `r` always starts on the first floor, with full HP, power 1 and
+empty hands.
 
 ## What you are looking at
 
 | Glyph | Meaning                               |
 | ----- | ------------------------------------- |
-| `@`   | You. 10 HP, and you hit for 1         |
+| `@`   | You. 10 HP, and you hit for 1 or 2    |
 | `Q`   | A dream creature. 3 HP, hits for 1    |
 | `S`   | A dream lord. 5 HP, hits for 2        |
 | `#`   | Wall                                  |
 | `.`   | Floor                                 |
 | `>`   | The stairs: down on floor 1, out on 2 |
 | `!`   | A healing potion. Gives back 5 HP     |
+| `^`   | A dream shard. Adds 1 to your power   |
 
 You only see what is in your line of sight, up to 8 tiles away. Places you have been stay on the
-map, drawn dimmer, and so do potions you have seen, but a creature shows only while you can see it.
-A creature that has lost sight of you stops, so a corner and a head start can save you.
+map, drawn dimmer, and so do potions and the shard once seen, but a creature shows only while you
+can see it. A creature that has lost sight of you stops, so a corner and a head start can save you.
 
 On a terminal with colour, each glyph has its own: yellow walls, cyan floor, magenta stairs, a
-green `@`, red dream creatures, blue dream lords and white potions. Without colour the game plays
-the same in plain text.
+green `@`, red dream creatures, blue dream lords, white potions and a bright yellow shard. Without
+colour the game plays the same in plain text.
 
-The line under the map is the floor you are on, your HP and what you carry, and the three lines
-below it are the latest events.
+The line under the map is the floor you are on, your HP, your power and what you carry, and the
+three lines below it are the latest events.
 
 ## Tests
 

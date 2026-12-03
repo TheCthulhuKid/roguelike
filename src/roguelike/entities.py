@@ -11,6 +11,9 @@ PLAYER_POWER = 1
 POTION_GLYPH = "!"
 POTION_NAME = "a healing potion"
 POTION_HEAL = 5
+POWERUP_GLYPH = "^"
+POWERUP_NAME = "a dream shard"
+POWERUP_POWER = 1
 
 
 @dataclass(frozen=True)
@@ -29,6 +32,7 @@ DREAM_LORD: EnemyType = EnemyType(glyph="S", name="a dream lord", hp=5, power=2)
 class Floor:
     enemies: tuple[tuple[EnemyType, int], ...]
     potion_count: int
+    powerup_count: int
 
     @property
     def enemy_count(self) -> int:
@@ -36,8 +40,8 @@ class Floor:
 
 
 FLOORS: tuple[Floor, ...] = (
-    Floor(enemies=((DREAM_CREATURE, 5),), potion_count=2),
-    Floor(enemies=((DREAM_CREATURE, 5), (DREAM_LORD, 3)), potion_count=3),
+    Floor(enemies=((DREAM_CREATURE, 5),), potion_count=2, powerup_count=0),
+    Floor(enemies=((DREAM_CREATURE, 5), (DREAM_LORD, 3)), potion_count=3, powerup_count=1),
 )
 
 
@@ -90,7 +94,9 @@ def spawn_enemies(rng: random.Random, grid: Grid, rooms: list[Rect], floor: Floo
     return [make_enemy(kind, pos) for kind, pos in zip(kinds, chosen, strict=True)]
 
 
-def spawn_potions(rng: random.Random, grid: Grid, rooms: list[Rect], count: int) -> list[Item]:
-    """Spawn potions at random FLOOR cells, other than the first room."""
+def spawn_items(
+    rng: random.Random, grid: Grid, rooms: list[Rect], count: int, name: str, glyph: str
+) -> list[Item]:
+    """Spawn items at random FLOOR cells, other than the first room."""
     chosen = spawn_cells(rng, grid, rooms, count)
-    return [Item(pos=pos, glyph=POTION_GLYPH, name=POTION_NAME) for pos in chosen]
+    return [Item(pos=pos, glyph=glyph, name=name) for pos in chosen]

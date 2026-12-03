@@ -1,6 +1,6 @@
 import curses
 
-from roguelike.entities import DREAM_CREATURE, DREAM_LORD, PLAYER_GLYPH, POTION_GLYPH
+from roguelike.entities import DREAM_CREATURE, DREAM_LORD, PLAYER_GLYPH, POTION_GLYPH, POWERUP_GLYPH
 from roguelike.game import FLOOR, STAIRS, WALL, GameState, is_dead, is_won
 
 WIN_TEXT = "You found the stairs and escaped!"
@@ -14,6 +14,7 @@ GLYPH_PAIRS: dict[str, int] = {
     DREAM_CREATURE.glyph: 5,
     POTION_GLYPH: 6,
     DREAM_LORD.glyph: 7,
+    POWERUP_GLYPH: 1,
 }
 PAIR_COLOURS: dict[int, int] = {
     1: curses.COLOR_YELLOW,
@@ -24,6 +25,7 @@ PAIR_COLOURS: dict[int, int] = {
     6: curses.COLOR_WHITE,
     7: curses.COLOR_BLUE,
 }
+BOLD_GLYPHS = {POWERUP_GLYPH}
 
 
 def init_colours() -> None:
@@ -40,7 +42,10 @@ def glyph_attr(glyph: str) -> int:
     """The attribute to draw glyph with: its colour pair, or plain without colour."""
     if not curses.has_colors():
         return curses.A_NORMAL
-    return curses.color_pair(GLYPH_PAIRS[glyph])
+    attr = curses.color_pair(GLYPH_PAIRS[glyph])
+    if glyph in BOLD_GLYPHS:
+        attr |= curses.A_BOLD
+    return attr
 
 
 def render(stdscr: curses.window, state: GameState) -> None:
@@ -76,10 +81,13 @@ def draw_map(stdscr: curses.window, state: GameState) -> None:
 
 
 def draw_status(stdscr: curses.window, state: GameState) -> None:
-    """The floor, HP and inventory on the row under the map, then the message log, newest last."""
+    """The floor, HP, power and inventory on the row under the map, then the message log,
+    newest last."""
     status_row = max(y for y, _ in state.grid) + 1
+    floor = f"Floor: {state.depth}"
+    player = f"HP: {state.player.hp} | Power: {state.player.power}"
     slot = state.inventory.name if state.inventory is not None else "empty"
-    status = f"Floor: {state.depth} | HP: {state.player.hp} | Inventory: {slot}"
+    status = f"{floor} | {player} | Inventory: {slot}"
     stdscr.addstr(status_row, 0, status)
     for offset, message in enumerate(state.messages, start=1):
         stdscr.addstr(status_row + offset, 0, message)
