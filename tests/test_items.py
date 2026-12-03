@@ -1,7 +1,11 @@
 from roguelike.entities import (
     PLAYER_HP,
+    PLAYER_POWER,
     POTION_GLYPH,
     POTION_NAME,
+    POWERUP_GLYPH,
+    POWERUP_NAME,
+    POWERUP_POWER,
     Entity,
     Item,
     make_player,
@@ -11,6 +15,10 @@ from roguelike.game import FLOOR, RIGHT, GameState, Pos, drink, drink_turn, move
 
 def potion(pos: Pos) -> Item:
     return Item(pos=pos, glyph=POTION_GLYPH, name=POTION_NAME)
+
+
+def shard(pos: Pos) -> Item:
+    return Item(pos=pos, glyph=POWERUP_GLYPH, name=POWERUP_NAME)
 
 
 def make_state(items: list[Item], inventory: Item | None = None) -> GameState:
@@ -72,3 +80,18 @@ def test_drinking_logs_the_hp_gained() -> None:
     state.player.hp = PLAYER_HP - 2
     drink(state)
     assert "2 HP" in state.messages[-1]
+
+
+def test_walking_onto_the_powerup_raises_power_and_removes_it() -> None:
+    state = make_state([shard((1, 2))])
+    move_player(state, *RIGHT)
+    assert state.player.power == PLAYER_POWER + POWERUP_POWER
+    assert state.items == []
+
+
+def test_powerup_leaves_the_carried_potion_in_the_slot() -> None:
+    held = potion((1, 1))
+    state = make_state([shard((1, 2))], inventory=held)
+    move_player(state, *RIGHT)
+    assert state.inventory is held
+    assert state.items == []

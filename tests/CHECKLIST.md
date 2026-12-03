@@ -179,3 +179,21 @@ on screen. Use `--seed 7`.
 - [x] The death screen text fits whichever kind of enemy made the kill.
 - [x] The README mentions both kinds of enemy.
 - [x] Done when: I have met both types in one run.
+
+## Step 14: A powerup on floor 2
+
+Covered by tests: floor 1 has no powerup, floor 2 has exactly one, walking onto it raises the
+power and removes it from the floor, and a carried potion stays in the slot
+(`tests/test_floors.py`, `tests/test_items.py`). Everything below only shows on screen. Use
+`--seed 7`.
+
+- [ ] The status line shows the power, and it reads 1 at the start.
+- [ ] Floor 1 has no `^`.
+- [ ] Floor 2 has one `^`, in a colour of its own, and it stays drawn dim once seen.
+- [ ] Walking onto the `^` removes it, logs the pick-up, and the power reads 2.
+- [ ] With a potion in the slot, the potion is still there after picking up the `^`.
+- [ ] After the pick-up a dream creature dies in two hits and a dream lord in three.
+- [ ] `--seed 7` gives the same maps, creatures and potions on both floors as before this step.
+- [ ] After dying or winning, `r` starts again with power 1.
+- [ ] The README lists the `^` and the power on the status line.
+- [ ] Done when: I have picked it up and felt the difference.

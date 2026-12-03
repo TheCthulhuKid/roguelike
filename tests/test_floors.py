@@ -1,6 +1,6 @@
 import random
 
-from roguelike.entities import POTION_GLYPH, POTION_NAME, Item, make_player
+from roguelike.entities import POTION_GLYPH, POTION_NAME, POWERUP_GLYPH, Item, make_player
 from roguelike.game import STAIRS, GameState, build_floor, descend, is_won, new_game
 
 HEIGHT = 20
@@ -41,3 +41,13 @@ def test_going_down_starts_the_player_in_view_on_the_new_floor() -> None:
     state.player.pos = next(pos for pos, tile in state.grid.items() if tile == STAIRS)
     below = descend(state, rng, HEIGHT, WIDTH)
     assert below.player.pos in below.visible
+
+
+def test_floor_1_has_no_powerup() -> None:
+    state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=1)
+    assert [item.glyph for item in state.items].count(POWERUP_GLYPH) == 0
+
+
+def test_floor_2_has_exactly_one_powerup() -> None:
+    state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=2)
+    assert [item.glyph for item in state.items].count(POWERUP_GLYPH) == 1

@@ -104,7 +104,9 @@ def spawn_on(floor: Floor) -> list[Entity]:
 
 
 def test_each_enemy_type_spawns_with_its_own_hp_and_power() -> None:
-    one_of_each = Floor(enemies=((DREAM_CREATURE, 1), (DREAM_LORD, 1)), potion_count=0)
+    one_of_each = Floor(
+        enemies=((DREAM_CREATURE, 1), (DREAM_LORD, 1)), potion_count=0, powerup_count=0
+    )
     spawned = {(enemy.glyph, enemy.hp, enemy.power) for enemy in spawn_on(one_of_each)}
     assert spawned == {(kind.glyph, kind.hp, kind.power) for kind in (DREAM_CREATURE, DREAM_LORD)}
 
