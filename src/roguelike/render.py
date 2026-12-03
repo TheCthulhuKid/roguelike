@@ -1,9 +1,9 @@
 import curses
 
-from roguelike.entities import DREAM_CREATURE, DREAM_LORD, PLAYER_GLYPH, POTION_GLYPH, POWERUP_GLYPH
+from roguelike.entities import DREAM_CREATURE, DREAM_KING, DREAM_LORD, PLAYER_GLYPH, POTION_GLYPH, POWERUP_GLYPH
 from roguelike.game import FLOOR, STAIRS, WALL, GameState, is_dead, is_won
 
-WIN_TEXT = "You found the stairs and escaped!"
+WIN_TEXT = "You defeated the dream king, found the stairs and escaped!"
 DEATH_TEXT = "The dream creatures got you."
 END_HINT = "Press r to play again or q to quit."
 GLYPH_PAIRS: dict[str, int] = {
@@ -15,6 +15,7 @@ GLYPH_PAIRS: dict[str, int] = {
     POTION_GLYPH: 6,
     DREAM_LORD.glyph: 7,
     POWERUP_GLYPH: 1,
+    DREAM_KING.glyph: 3,
 }
 PAIR_COLOURS: dict[int, int] = {
     1: curses.COLOR_YELLOW,
@@ -25,7 +26,7 @@ PAIR_COLOURS: dict[int, int] = {
     6: curses.COLOR_WHITE,
     7: curses.COLOR_BLUE,
 }
-BOLD_GLYPHS = {POWERUP_GLYPH}
+BOLD_GLYPHS = {POWERUP_GLYPH, DREAM_KING.glyph}
 
 
 def init_colours() -> None:

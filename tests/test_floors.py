@@ -1,7 +1,16 @@
 import random
 
-from roguelike.entities import POTION_GLYPH, POTION_NAME, POWERUP_GLYPH, Item, make_player
-from roguelike.game import STAIRS, GameState, build_floor, descend, is_won, new_game
+from roguelike.entities import (
+    BOSS_RADIUS,
+    DREAM_KING,
+    FLOORS,
+    POTION_GLYPH,
+    POTION_NAME,
+    POWERUP_GLYPH,
+    Item,
+    make_player,
+)
+from roguelike.game import STAIRS, GameState, build_floor, descend, is_won, manhattan, new_game
 
 HEIGHT = 20
 WIDTH = 78
@@ -51,3 +60,15 @@ def test_floor_1_has_no_powerup() -> None:
 def test_floor_2_has_exactly_one_powerup() -> None:
     state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=2)
     assert [item.glyph for item in state.items].count(POWERUP_GLYPH) == 1
+
+
+def test_last_floor_has_exactly_one_boss() -> None:
+    state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=len(FLOORS))
+    assert [enemy.glyph for enemy in state.enemies].count(DREAM_KING.glyph) == 1
+
+
+def test_boss_spawns_near_the_stairs() -> None:
+    state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=len(FLOORS))
+    stairs = next(pos for pos, tile in state.grid.items() if tile == STAIRS)
+    boss = next(enemy for enemy in state.enemies if enemy.glyph == DREAM_KING.glyph)
+    assert 1 <= manhattan(boss.pos, stairs) <= BOSS_RADIUS

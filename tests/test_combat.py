@@ -1,6 +1,7 @@
-from roguelike.entities import FLOORS, Entity, make_player
+from roguelike.entities import DREAM_KING, FLOORS, Entity, make_enemy, make_player
 from roguelike.game import (
     FLOOR,
+    STAIR_SEALED_TEXT,
     STAIRS,
     UP,
     GameState,
@@ -93,3 +94,39 @@ def test_enemies_do_not_act_once_won() -> None:
     state.grid[(1, 2)] = STAIRS
     take_turn(state, 0, 1)
     assert enemy.pos == (1, 4)
+
+
+def make_boss_state() -> GameState:
+    """The last floor: the stairs right of the player and the dream king at the far end."""
+    state = make_state([make_enemy(DREAM_KING, (1, 5))])
+    state.depth = len(FLOORS)
+    state.grid[(1, 2)] = STAIRS
+    return state
+
+
+def test_stairs_do_not_win_while_the_boss_lives() -> None:
+    state = make_boss_state()
+    move_player(state, 0, 1)
+    assert not is_won(state)
+
+
+def test_stairs_win_once_the_boss_is_dead() -> None:
+    state = make_boss_state()
+    king = state.enemies[0]
+    king.hp = 1
+    attack(state, state.player, king)
+    move_player(state, 0, 1)
+    assert is_won(state)
+
+
+def test_enemies_act_while_the_boss_guards_the_stairs() -> None:
+    state = make_boss_state()
+    king = state.enemies[0]
+    take_turn(state, 0, 1)
+    assert king.pos == (1, 4)
+
+
+def test_stepping_on_sealed_stairs_logs_a_message() -> None:
+    state = make_boss_state()
+    take_turn(state, 0, 1)
+    assert STAIR_SEALED_TEXT in state.messages

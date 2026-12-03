@@ -15,6 +15,7 @@ lazy from roguelike.entities import (
     Entity,
     Item,
     make_player,
+    spawn_boss,
     spawn_enemies,
     spawn_items,
 )
@@ -33,6 +34,7 @@ LEFT = (0, -1)
 RIGHT = (0, 1)
 DIRECTIONS = (UP, DOWN, LEFT, RIGHT)
 MESSAGE_LINES = 3
+STAIR_SEALED_TEXT = "You must first defeat the dream king before you can escape."
 
 
 @dataclass
@@ -64,9 +66,13 @@ def build_floor(rng: random.Random, height: int, width: int, depth: int) -> Game
     items.extend(
         spawn_items(rng, grid, rooms, floor.powerup_count, name=POWERUP_NAME, glyph=POWERUP_GLYPH)
     )
+    player_pos = rooms[0].center()
+    if floor.boss is not None:
+        taken = {enemy.pos for enemy in enemies} | {item.pos for item in items} | {player_pos}
+        enemies.append(spawn_boss(rng, grid, rooms, floor.boss, taken))
     state = GameState(
         grid=grid,
-        player=make_player(rooms[0].center()),
+        player=make_player(player_pos),
         enemies=enemies,
         items=items,
         depth=depth,
@@ -90,6 +96,11 @@ def on_stairs(state: GameState) -> bool:
     return state.grid.get(state.player.pos) == STAIRS
 
 
+def stairs_open(state: GameState) -> bool:
+    """True unless a boss is still alive on this floor."""
+    return not any(enemy.is_boss for enemy in state.enemies)
+
+
 def attack(state: GameState, attacker: Entity, defender: Entity) -> None:
     """Take attacker.power off defender.hp and log it; a dead enemy leaves the game."""
     defender.hp -= attacker.power
@@ -109,8 +120,8 @@ def enemy_at(state: GameState, pos: Pos) -> Entity | None:
 
 
 def is_won(state: GameState) -> bool:
-    """True once the player stands on the stairs on the final level."""
-    return on_stairs(state) and state.depth == len(FLOORS)
+    """True once the player stands on the open stairs of the final level."""
+    return on_stairs(state) and state.depth == len(FLOORS) and stairs_open(state)
 
 
 def is_dead(state: GameState) -> bool:
@@ -141,6 +152,8 @@ def move_player(state: GameState, dy: int, dx: int) -> None:
     if not is_blocked(state, new_pos):
         state.player.pos = new_pos
         pick_up(state)
+        if on_stairs(state) and not stairs_open(state):
+            state.messages.append(STAIR_SEALED_TEXT)
 
 
 def manhattan(a: Pos, b: Pos) -> int:
@@ -254,9 +267,9 @@ def apply_powerup(state: GameState, item: Item) -> None:
 
 
 def end_turn(state: GameState) -> None:
-    """The view updates, enemies act if the player is not on the stairs."""
+    """The view updates, then the enemies act unless the player stands on open stairs."""
     update_fov(state, FOV_RADIUS)
-    if on_stairs(state):
+    if on_stairs(state) and stairs_open(state):
         return
     enemies_act(state)
 

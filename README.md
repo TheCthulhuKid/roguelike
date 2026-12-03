@@ -2,8 +2,8 @@
 
 A small dungeon crawler for the terminal. You wake up in a dungeon of rooms and corridors, and the
 dream creatures come for you as soon as they see you. The dungeon has two floors. The stairs on the
-first lead down to the second, and the stairs on the second lead out. Reach those and you win. Run
-out of HP first and you don't.
+first lead down to the second, and the stairs on the second lead out, but the dream king guards
+them. Defeat him and reach those stairs and you win. Run out of HP first and you don't.
 
 I wrote it to learn how a roguelike fits together: map generation, field of view, turns and combat.
 It is plain Python and `curses`, with no other dependencies.
@@ -74,20 +74,25 @@ keep the potion and no turn passes.
 
 Stepping onto the stairs of the first floor takes you down to a new map. Your HP and the potion you
 carry come with you; nothing is healed on the way. The second floor is harder, because the dream
-lords live there:
+lords live there, and so does the dream king:
 
-| Floor | Dream creatures | Dream lords | Healing potions | Dream shards |
-| ----- | --------------- | ----------- | --------------- | ------------ |
-| 1     | 5               | 0           | 2               | 0            |
-| 2     | 5               | 3           | 3               | 1            |
+| Floor | Dream creatures | Dream lords | Dream king | Healing potions | Dream shards |
+| ----- | --------------- | ----------- | ---------- | --------------- | ------------ |
+| 1     | 5               | 0           | 0          | 2               | 0            |
+| 2     | 5               | 3           | 1          | 3               | 1            |
 
 The dream shard is worth finding. Walking onto it raises your power from 1 to 2 for the rest of
 the run, so every hit you land takes 2 HP. It does not use your hands, so a potion you carry stays
 where it is.
 
+The dream king waits within a few steps of the stairs of the second floor. He is the strongest
+thing in the dungeon, and like the others he comes for you once he sees you. While he lives the
+stairs are sealed: stepping onto them only tells you so, and it is no shelter, because he and
+the others keep attacking.
+
 There is no way back up. The stairs of the second floor are the way out, and stepping onto them
-wins the game. Playing again with `r` always starts on the first floor, with full HP, power 1 and
-empty hands.
+once the dream king is dead wins the game. Playing again with `r` always starts on the first
+floor, with full HP, power 1 and empty hands.
 
 ## What you are looking at
 
@@ -96,6 +101,7 @@ empty hands.
 | `@`   | You. 10 HP, and you hit for 1 or 2    |
 | `Q`   | A dream creature. 3 HP, hits for 1    |
 | `S`   | A dream lord. 5 HP, hits for 2        |
+| `$`   | The dream king. 8 HP, hits for 3      |
 | `#`   | Wall                                  |
 | `.`   | Floor                                 |
 | `>`   | The stairs: down on floor 1, out on 2 |
@@ -107,8 +113,8 @@ map, drawn dimmer, and so do potions and the shard once seen, but a creature sho
 can see it. A creature that has lost sight of you stops, so a corner and a head start can save you.
 
 On a terminal with colour, each glyph has its own: yellow walls, cyan floor, magenta stairs, a
-green `@`, red dream creatures, blue dream lords, white potions and a bright yellow shard. Without
-colour the game plays the same in plain text.
+green `@`, red dream creatures, blue dream lords, a bright magenta dream king, white potions and a
+bright yellow shard. Without colour the game plays the same in plain text.
 
 The line under the map is the floor you are on, your HP, your power and what you carry, and the
 three lines below it are the latest events.

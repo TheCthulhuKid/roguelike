@@ -104,3 +104,20 @@ def flood_fill(grid: Grid, start: Pos) -> set[Pos]:
                 visited.add(neighbour)
                 to_visit.append(neighbour)
     return visited
+
+
+def cells_within(grid: Grid, start: Pos, steps: int) -> list[Pos]:
+    """Return every position within `steps` steps' walk of start, start included, nearest first."""
+    distance = {start: 0}
+    to_visit = deque([start])
+
+    while to_visit:
+        y, x = to_visit.popleft()
+        if distance[(y, x)] == steps:
+            continue
+        for dy, dx in DIRECTIONS:
+            neighbour = (y + dy, x + dx)
+            if neighbour not in distance and is_walkable(grid, neighbour):
+                distance[neighbour] = distance[(y, x)] + 1
+                to_visit.append(neighbour)
+    return list(distance)
