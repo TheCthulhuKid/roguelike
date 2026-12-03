@@ -28,7 +28,7 @@ class EnemyType:
 
 DREAM_CREATURE: EnemyType = EnemyType(glyph="Q", name="a dream creature", hp=3, power=1)
 DREAM_LORD: EnemyType = EnemyType(glyph="S", name="a dream lord", hp=5, power=2)
-DREAM_KING: EnemyType = EnemyType(glyph="$", name="the dream king", hp=8, power=3, is_boss=True)
+DREAM_KING: EnemyType = EnemyType(glyph="$", name="the dream king", hp=10, power=2, is_boss=True)
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,13 @@
 import curses
 
-from roguelike.entities import DREAM_CREATURE, DREAM_KING, DREAM_LORD, PLAYER_GLYPH, POTION_GLYPH, POWERUP_GLYPH
+from roguelike.entities import (
+    DREAM_CREATURE,
+    DREAM_KING,
+    DREAM_LORD,
+    PLAYER_GLYPH,
+    POTION_GLYPH,
+    POWERUP_GLYPH,
+)
 from roguelike.game import FLOOR, STAIRS, WALL, GameState, is_dead, is_won
 
 WIN_TEXT = "You defeated the dream king, found the stairs and escaped!"
