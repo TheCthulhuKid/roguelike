@@ -206,14 +206,17 @@ not win while it lives and do win once it is dead, enemies still act while you s
 stairs, and stepping on them too early logs a message (`tests/test_floors.py`,
 `tests/test_combat.py`). Everything below only shows on screen. Use `--seed 7`.
 
-- [ ] Floor 1 has no `$`, and `--seed 7` gives the same floor 1 as before this step.
-- [ ] Floor 2 has the same map, creatures, potions and shard as before this step, plus one `$`.
-- [ ] The `$` first comes into view within a few steps of the `>`, in a colour of its own, and the
+- [x] Floor 1 has no `$`. `--seed 7` gives the same floor 1 map, creatures and potions as before
+      this step, plus one `^`.
+- [x] Floor 2 has one `^` and one `$`. Its `--seed 7` map is new, because the shard on floor 1
+      takes one more random draw, and it is the same on every run.
+- [x] Picking up both shards shows power 3 on the status line.
+- [x] The `$` first comes into view within a few steps of the `>`, in a colour of its own, and the
       game does not crash when it does.
-- [ ] Stepping onto `>` with the king alive shows the message in the log, not the win screen, and
+- [x] Stepping onto `>` with the king alive shows the message in the log, not the win screen, and
       the king keeps coming and hitting.
-- [ ] The log names the dream king for each hit and for its death, and the sentences read well.
-- [ ] With the king dead, stepping onto `>` shows the win screen, and its text mentions the king.
-- [ ] Dying to the king shows the death screen, and `r` starts again on floor 1.
-- [ ] The README and the project overview in `AGENTS.md` mention the boss and the sealed stairs.
-- [ ] Done when: I have beaten the boss and won, and died to it.
+- [x] The log names the dream king for each hit and for its death, and the sentences read well.
+- [x] With the king dead, stepping onto `>` shows the win screen, and its text mentions the king.
+- [x] Dying to the king shows the death screen, and `r` starts again on floor 1.
+- [x] The README and the project overview in `AGENTS.md` mention the boss and the sealed stairs.
+- [x] Done when: I have beaten the boss and won, and died to it.

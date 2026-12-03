@@ -32,9 +32,8 @@ You drank the healing potion and gained 5 HP.
 You picked up a healing potion!
 ```
 
-That is `--seed 7`, 108 turns in and 26 turns into the second floor: the dream shard `^` at the far
-end of the room, two dream lords between you and it, a potion in your hands and another one seen
-in the room below.
+That is 26 turns into the second floor of one run: the dream shard `^` at the far end of the room,
+two dream lords between you and it, a potion in your hands and another one seen in the room below.
 
 ## Running it
 
@@ -78,11 +77,12 @@ lords live there, and so does the dream king:
 
 | Floor | Dream creatures | Dream lords | Dream king | Healing potions | Dream shards |
 | ----- | --------------- | ----------- | ---------- | --------------- | ------------ |
-| 1     | 5               | 0           | 0          | 2               | 0            |
+| 1     | 5               | 0           | 0          | 2               | 1            |
 | 2     | 5               | 3           | 1          | 3               | 1            |
 
-The dream shard is worth finding. Walking onto it raises your power from 1 to 2 for the rest of
-the run, so every hit you land takes 2 HP. It does not use your hands, so a potion you carry stays
+Each floor has one dream shard, and both are worth finding. Walking onto one adds 1 to your power
+for the rest of the run, so with both you hit for 3 where you started at 1. Without at least one,
+the dream king is too much for you. A shard does not use your hands, so a potion you carry stays
 where it is.
 
 The dream king waits within a few steps of the stairs of the second floor. He is the strongest
@@ -98,10 +98,10 @@ floor, with full HP, power 1 and empty hands.
 
 | Glyph | Meaning                               |
 | ----- | ------------------------------------- |
-| `@`   | You. 10 HP, and you hit for 1 or 2    |
+| `@`   | You. 10 HP, and you hit for 1 to 3    |
 | `Q`   | A dream creature. 3 HP, hits for 1    |
 | `S`   | A dream lord. 5 HP, hits for 2        |
-| `$`   | The dream king. 8 HP, hits for 3      |
+| `$`   | The dream king. 10 HP, hits for 2     |
 | `#`   | Wall                                  |
 | `.`   | Floor                                 |
 | `>`   | The stairs: down on floor 1, out on 2 |
@@ -109,12 +109,12 @@ floor, with full HP, power 1 and empty hands.
 | `^`   | A dream shard. Adds 1 to your power   |
 
 You only see what is in your line of sight, up to 8 tiles away. Places you have been stay on the
-map, drawn dimmer, and so do potions and the shard once seen, but a creature shows only while you
+map, drawn dimmer, and so do potions and shards once seen, but a creature shows only while you
 can see it. A creature that has lost sight of you stops, so a corner and a head start can save you.
 
 On a terminal with colour, each glyph has its own: yellow walls, cyan floor, magenta stairs, a
 green `@`, red dream creatures, blue dream lords, a bright magenta dream king, white potions and a
-bright yellow shard. Without colour the game plays the same in plain text.
+bright yellow shards. Without colour the game plays the same in plain text.
 
 The line under the map is the floor you are on, your HP, your power and what you carry, and the
 three lines below it are the latest events.

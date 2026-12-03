@@ -44,7 +44,7 @@ class Floor:
 
 
 FLOORS: tuple[Floor, ...] = (
-    Floor(enemies=((DREAM_CREATURE, 5),), potion_count=2, powerup_count=0),
+    Floor(enemies=((DREAM_CREATURE, 5),), potion_count=2, powerup_count=1),
     Floor(
         enemies=((DREAM_CREATURE, 5), (DREAM_LORD, 3)),
         potion_count=3,

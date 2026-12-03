@@ -52,14 +52,10 @@ def test_going_down_starts_the_player_in_view_on_the_new_floor() -> None:
     assert below.player.pos in below.visible
 
 
-def test_floor_1_has_no_powerup() -> None:
-    state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=1)
-    assert [item.glyph for item in state.items].count(POWERUP_GLYPH) == 0
-
-
-def test_floor_2_has_exactly_one_powerup() -> None:
-    state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=2)
-    assert [item.glyph for item in state.items].count(POWERUP_GLYPH) == 1
+def test_each_floor_has_exactly_one_powerup() -> None:
+    for depth in range(1, len(FLOORS) + 1):
+        state = build_floor(random.Random(7), HEIGHT, WIDTH, depth=depth)
+        assert [item.glyph for item in state.items].count(POWERUP_GLYPH) == 1
 
 
 def test_last_floor_has_exactly_one_boss() -> None:
